@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { EB_Garamond, Playfair_Display } from "next/font/google";
 import { portfolio, type Project } from "@/content/portfolio";
-import { Ornament } from "./art";
+import { NightRidge, Ornament } from "./art";
 
 const display = Playfair_Display({ variable: "--font-display", subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"] });
 const body = EB_Garamond({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500"], style: ["normal", "italic"] });
@@ -26,11 +26,11 @@ export function ProShell({ children }: { children: React.ReactNode }) {
     ["/recruiters#education", "Education", education.length > 0],
     ["#contact", "Contact", true],
   ] as const;
-  const btn = "pro-btn hover:bg-[var(--pro-paper)]! hover:text-[var(--pro-ink)]!";
+  const btn = "pro-btn [--fill:var(--pro-paper)] [--on-fill:var(--pro-ink)]";
   return (
     <div className={`pro ${display.variable} ${body.variable} min-h-dvh`}>
       <nav className="pro-nav sticky top-0 z-20 border-b border-[var(--pro-line)] bg-[var(--pro-bg)]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 pt-3 pb-4">
           <Link href="/recruiters" className="pro-display shrink-0 text-lg tracking-[0.12em] uppercase">
             <span className="sm:hidden">{profile.name.split(" ")[0]}</span>
             <span className="hidden sm:inline">{profile.name}</span>
@@ -40,11 +40,25 @@ export function ProShell({ children }: { children: React.ReactNode }) {
             <Link href="/" className="text-[var(--pro-rust)]">← Game</Link>
           </div>
         </div>
+        {/* reading progress: a rule along the nav's bottom edge with the little jeep driving it */}
+        <div className="pro-progress" aria-hidden>
+          <span className="pro-progress-line" />
+          <span className="pro-progress-car">
+            <svg viewBox="0 0 56 28" width="22" height="11">
+              <path d="M0 18 L4 6 L22 6 L28 0 L40 0 L44 10 L54 12 L54 20 L0 20 Z" fill="#1d1915" />
+              <circle cx="13" cy="21" r="5" fill="#1d1915" stroke="#efe7d6" strokeWidth="2.5" />
+              <circle cx="43" cy="21" r="5" fill="#1d1915" stroke="#efe7d6" strokeWidth="2.5" />
+            </svg>
+          </span>
+        </div>
       </nav>
 
       {children}
 
-      <footer id="contact" className="mt-6 scroll-mt-20 bg-[var(--pro-ink)] px-4 py-16 text-center text-[var(--pro-paper)]">
+      <NightRidge />
+      <footer id="contact" className="pro-footer relative scroll-mt-20 overflow-hidden bg-[var(--pro-ink)] px-4 py-16 text-center text-[var(--pro-paper)]">
+        <span className="night-moon" aria-hidden />
+        <span className="night-stars" aria-hidden />
         <h2 className="pro-title text-[var(--pro-sand)]!">Let&apos;s talk</h2>
         <p className="mx-auto mt-4 max-w-md italic opacity-80">Happy to chat about internships, projects, or anything on this page.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-2.5 [&_.pro-btn]:border-[var(--pro-paper)]">
@@ -52,7 +66,7 @@ export function ProShell({ children }: { children: React.ReactNode }) {
           {contact.phone && <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`} className={btn}>{contact.phone}</a>}
           {socials.map(([label, url]) => <a key={label} href={url} {...external} className={btn}>{label} ↗</a>)}
         </div>
-        <Link href="/" className="pro-caps mt-12 inline-block opacity-70 hover:opacity-100">← Back to the game</Link>
+        <Link href="/" className="pro-caps mt-12 inline-block opacity-70 transition-opacity hover:opacity-100">← Back to the game</Link>
       </footer>
     </div>
   );
@@ -60,7 +74,7 @@ export function ProShell({ children }: { children: React.ReactNode }) {
 
 export function Section({ id, title, children, wide = false }: { id: string; title: string; children: React.ReactNode; wide?: boolean }) {
   return (
-    <section id={id} className="scroll-mt-20 px-4 py-14 sm:py-16">
+    <section id={id} className="pro-section scroll-mt-20 px-4 py-14 sm:py-16">
       <h2 className="pro-title">{title}</h2>
       <Ornament className="mt-3 mb-10" />
       <div className={`mx-auto ${wide ? "max-w-5xl" : "max-w-3xl"}`}>{children}</div>
@@ -126,7 +140,7 @@ export function ProjectEntry({ p }: { p: Project }) {
 /** Short card for the main page: title, when, description, GitHub. */
 export function ProjectCard({ p }: { p: Project }) {
   return (
-    <article className="flex w-full flex-col border-[1.5px] md:w-[calc((100%-40px)/3)] border-[var(--pro-line)] bg-[var(--pro-paper)] p-6 text-center">
+    <article className="pro-card flex w-full flex-col border-[1.5px] md:w-[calc((100%-40px)/3)] border-[var(--pro-line)] bg-[var(--pro-paper)] p-6 text-center">
       <p className="pro-dateline">{p.when}</p>
       <h3 className="pro-lead mt-2">
         <Link href={`/recruiters/projects#${projectId(p)}`} className="hover:underline">{p.name}</Link>

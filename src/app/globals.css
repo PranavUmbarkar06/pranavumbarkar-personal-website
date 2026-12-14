@@ -227,8 +227,10 @@ body {
     animation: mist-drift 34s ease-in-out infinite alternate;
   }
   .journey .atmo-mist { position: fixed; z-index: 21; bottom: 4vh; height: 26vh; }
-  /* soft depth under the story cards so they float in the air instead of sitting on it */
-  .feed .comic, .feed .win { filter: drop-shadow(0 22px 26px rgba(12, 30, 60, 0.22)); }
+  /* soft depth under the story cards so they float in the air instead of sitting on it.
+     Added to each card's box-shadow (--float) rather than a blurred drop-shadow filter, which the
+     browser had to redraw on every scroll frame. Only the clipped shout banner still needs the filter. */
+  :root { --float: 0 22px 26px rgba(12, 30, 60, 0.22); }
   .feed .comic-shout { filter: drop-shadow(5px 5px 0 var(--color-ink)) drop-shadow(0 22px 26px rgba(12, 30, 60, 0.22)); }
 
   /* landing: a quiet halo of light behind the card, night-blue mist on the hills */
@@ -244,13 +246,18 @@ body {
   /* ---------- journey: pinned scene ---------- */
   .journey { background: #9fd8ff; min-height: 100dvh; }
   .sky-photos { position: absolute; inset: 0 0 25% 0; }
+  /* moving scene layers: each is slid as a whole by Journey.tsx (translate3d), never repainted per frame */
+  .scene-clip { overflow: hidden; }
+  .scene-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+  /* sky photos crossfade with opacity + scale only (an animated blur on a full-screen photo was the
+     hitch at every checkpoint), and sit hidden when off so the browser skips drawing them */
   .sky-photo {
-    position: absolute; inset: 0; opacity: 0; transform: scale(1.06); filter: blur(6px);
-    transition: opacity 0.7s ease, transform 1.2s ease, filter 0.9s ease;
+    position: absolute; inset: 0; opacity: 0; transform: scale(1.04); visibility: hidden;
+    transition: opacity 0.7s var(--ease-out), transform 1.2s var(--ease-out), visibility 0s linear 0.7s;
     -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 35%, #000 40%, transparent 100%);
     mask-image: radial-gradient(ellipse 75% 85% at 50% 35%, #000 40%, transparent 100%);
   }
-  .sky-photo.is-on { opacity: 0.78; transform: scale(1); filter: blur(0); }
+  .sky-photo.is-on { opacity: 0.78; transform: scale(1); visibility: visible; transition-delay: 0s; will-change: opacity, transform; }
 
   .signpost { transform-box: fill-box; transform-origin: bottom center; transform: scale(0.92); transition: transform 0.45s cubic-bezier(0.2, 1.8, 0.4, 1); }
   .signpost.is-on { transform: scale(1); }
@@ -366,7 +373,7 @@ body {
   .feed { position: relative; z-index: 10; font-family: var(--font-comic); color: #1b1b1b; }
   .comic {
     position: relative; background: #fffdf5; border: 4px solid var(--color-ink); border-radius: 6px; padding: 16px 18px;
-    box-shadow: 7px 7px 0 var(--color-ink);
+    box-shadow: 7px 7px 0 var(--color-ink), var(--float);
   }
   .comic-intro { background: #fff6d6; }
   .comic-clear { background: #eaffd9; }
@@ -429,14 +436,20 @@ body {
   @media (min-width: 768px) { .pro-cols { columns: 2; } }
   .pro-cols li { break-inside: avoid; margin-bottom: 10px; padding-left: 16px; position: relative; text-align: left; }
   .pro-cols li::before { content: "❧"; position: absolute; left: -2px; top: 0; color: var(--pro-rust); font-size: 12px; }
+  /* buttons fill with ink from the bottom edge, like a stamp pressed into the paper */
   .pro-btn {
     display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border: 1.5px solid var(--pro-ink);
     font-family: var(--font-display), Georgia, serif; text-transform: uppercase; letter-spacing: 0.14em; font-size: 12px;
-    transition: background 0.15s, color 0.15s;
+    box-shadow: inset 0 0 0 0 var(--fill, var(--pro-ink));
+    transition: box-shadow 320ms var(--ease-out), color 200ms ease, border-color 200ms ease;
   }
-  a.pro-btn:hover { background: var(--pro-ink); color: var(--pro-paper); }
-  .pro-btn-solid { background: var(--pro-ink); color: var(--pro-paper); }
-  a.pro-btn-solid:hover { background: var(--pro-rust); border-color: var(--pro-rust); }
+  .pro-btn-solid { background: var(--pro-ink); color: var(--pro-paper); --fill: var(--pro-rust); }
+  @media (hover: hover) and (pointer: fine) {
+    a.pro-btn:hover { box-shadow: inset 0 -3.5em 0 0 var(--fill, var(--pro-ink)); color: var(--on-fill, var(--pro-paper)); }
+    a.pro-btn-solid:hover { border-color: var(--pro-rust); }
+  }
+  a.pro-btn:active { transition-duration: 80ms; box-shadow: inset 0 -3.5em 0 0 var(--fill, var(--pro-ink)), inset 0 2px 0 0 rgba(0, 0, 0, 0.25); }
+  .pro a:focus-visible { outline: 2px solid var(--pro-rust); outline-offset: 3px; }
   .pro-tag { font-size: 13px; font-style: italic; color: var(--pro-olive); }
   .pro-entry + .pro-entry { margin-top: 56px; }
   .pro-dropcap::first-letter { float: left; font-family: var(--font-display), Georgia, serif; font-size: 3.4em; line-height: 0.85; padding: 6px 8px 0 0; color: var(--pro-rust); }
@@ -486,7 +499,7 @@ body {
   .neon-label { font-family: var(--font-game); font-size: 11px; fill: var(--teal); letter-spacing: 0.5px; }
   .neon-text { font-family: var(--font-game); font-size: 14px; fill: #ffe36e; }
 
-  .theme-city .comic { background: #fff7fc; box-shadow: 7px 7px 0 var(--pink), 7px 7px 0 4px var(--color-ink); }
+  .theme-city .comic { background: #fff7fc; box-shadow: 7px 7px 0 var(--pink), 7px 7px 0 4px var(--color-ink), var(--float); }
   .theme-city .comic-intro { background: linear-gradient(160deg, #fff1f8, #ffe6d6); }
   .theme-city .comic-clear { background: linear-gradient(160deg, #e6fffe, #fff1f8); }
   .theme-city .journey-title { color: var(--pink) !important; -webkit-text-stroke: 2px var(--color-ink); paint-order: stroke fill; }
@@ -567,7 +580,7 @@ body {
   /* intro + stage clear: windows drawn in CSS */
   .theme-hall .comic {
     background: var(--win-face); border: 2px solid; border-color: var(--win-hi) var(--win-dark) var(--win-dark) var(--win-hi); border-radius: 0;
-    box-shadow: inset -2px -2px 0 var(--win-lo), 0 0 0 2px #000, 8px 8px 0 2px rgba(0, 0, 0, 0.55); padding: 44px 18px 18px;
+    box-shadow: inset -2px -2px 0 var(--win-lo), 0 0 0 2px #000, 8px 8px 0 2px rgba(0, 0, 0, 0.55), var(--float); padding: 44px 18px 18px;
     font-family: Arial, Helvetica, sans-serif;
   }
   .theme-hall .comic::before {
@@ -581,7 +594,7 @@ body {
   .win {
     position: relative; background: var(--win-face, #c3c7cb); color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 15px;
     border: 4px solid var(--win-face, #c3c7cb); outline: 2px solid #000;
-    box-shadow: inset 1px 1px 0 #fff, 8px 8px 0 2px rgba(0, 0, 0, 0.55);
+    box-shadow: inset 1px 1px 0 #fff, 8px 8px 0 2px rgba(0, 0, 0, 0.55), var(--float);
   }
   .win-title { display: flex; align-items: stretch; height: 26px; background: var(--win-title, #13307e); color: #fff; border: 1px solid #000; }
   .win-sys { width: 26px; display: grid; place-items: center; background: var(--win-face); border-right: 1px solid #000; }
@@ -653,3 +666,107 @@ body {
 .theme-hall .feed h2.font-game { font-family: var(--font-hall), Georgia, serif; font-style: italic; font-weight: 700; letter-spacing: 0.01em;
   text-shadow: 0 2px 0 #000, 0 0 18px rgba(91, 140, 255, 0.6); }
 .theme-hall .journey-title, .theme-hall .clear-title { font-family: var(--font-hall), Georgia, serif; font-style: italic; font-weight: 700; color: var(--win-title) !important; }
+
+@layer components {
+  /* ---------- recruiter page: the scroll ----------
+     One road from top to bottom. The hero landscape comes apart in depth as you leave it, the little
+     jeep from the hero drives the nav's bottom edge as a reading gauge, each section title settles and
+     its ornament inks itself in as it arrives, and the page ends on the same hills at night.
+     Everything here is visible by default: the scroll-driven parts sit behind @supports and reduced motion. */
+  html:has(.pro) { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html:has(.pro) { scroll-behavior: auto; } }
+
+  .pro-progress { display: none; position: absolute; left: 0; right: 0; bottom: -1px; height: 0; pointer-events: none; }
+  .pro-progress-line { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--pro-rust); transform-origin: left center; transform: scaleX(0); }
+  .pro-progress-car { position: absolute; left: 4px; right: 28px; bottom: 1px; height: 11px; }
+  .pro-progress-car svg { position: absolute; left: 0; bottom: 0; }
+
+  /* project cards: hovering prints the same double rule the hero frame uses */
+  .pro-card { outline: 1px solid transparent; outline-offset: 0; transition: outline-offset 260ms var(--ease-out), outline-color 200ms ease, background-color 200ms ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .pro-card:hover { outline-color: var(--pro-ink); outline-offset: 5px; background: #fbf7ee; }
+    /* achievements: a rust rule draws under the row you are reading */
+    .pro-row > a { background: linear-gradient(var(--pro-rust), var(--pro-rust)) 0 100% / 0 1px no-repeat; transition: background-size 380ms var(--ease-out), color 150ms ease; }
+    .pro-row:hover > a { background-size: 100% 1px; }
+  }
+
+  /* footer: the hero's hills again, now at night, with a banded moon echoing the hero sun */
+  .night-ridge { height: clamp(56px, 10vw, 130px); margin-top: 40px; margin-bottom: -2px; position: relative; z-index: 1; }
+  .pro-footer { isolation: isolate; }
+  .night-moon {
+    position: absolute; z-index: -1; right: 9%; top: 22px; width: clamp(46px, 7vw, 84px); aspect-ratio: 1; border-radius: 50%;
+    background:
+      linear-gradient(to bottom, transparent 60%, var(--pro-ink) 60% 65%, transparent 65% 74%, var(--pro-ink) 74% 80%, transparent 80% 88%, var(--pro-ink) 88% 95%, transparent 95%),
+      radial-gradient(circle at 38% 32%, #f7f1e4, var(--pro-sand) 70%);
+    box-shadow: 0 0 0 7px rgba(217, 199, 166, 0.08), 0 0 70px 10px rgba(247, 241, 228, 0.12);
+  }
+  .night-stars {
+    position: absolute; z-index: -1; inset: 0; opacity: 0.55;
+    background:
+      radial-gradient(1.4px 1.4px at 8% 22%, #f7f1e4 50%, transparent 51%), radial-gradient(1px 1px at 19% 58%, #f7f1e4 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 31% 14%, #f7f1e4 50%, transparent 51%), radial-gradient(1px 1px at 44% 40%, #f7f1e4 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 62% 18%, #f7f1e4 50%, transparent 51%), radial-gradient(1px 1px at 73% 64%, #f7f1e4 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 92% 46%, #f7f1e4 50%, transparent 51%), radial-gradient(1px 1px at 55% 80%, #f7f1e4 50%, transparent 51%);
+  }
+
+  /* game worlds: photos lean in under a fine pointer (the frame stays put, only the picture moves) */
+  .photo-frame > img, .photo-frame > svg { transition: scale 600ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .photo-frame:hover > img, .photo-frame:hover > svg { scale: 1.05; } }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* reading gauge */
+    .pro-progress { display: block; }
+    .pro-progress-line { animation: rule-grow linear both; animation-timeline: scroll(root); }
+    .pro-progress-car { animation: car-drive linear both; animation-timeline: scroll(root); }
+
+    /* hero: as it scrolls away the layers separate. Far things drift least, the sun sets behind the ridge,
+       the birds leave, and the jeep drives on along the road. */
+    .pro-hero { view-timeline: --hero block; }
+    .ph-sun, .ph-birds, .ph-far, .ph-mid, .ph-near, .ph-jeep {
+      animation: linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%;
+    }
+    .ph-sun { animation-name: ph-sun; }
+    .ph-birds { animation-name: ph-birds; }
+    .ph-far { animation-name: ph-far; }
+    .ph-mid { animation-name: ph-mid; }
+    .ph-near { animation-name: ph-near; }
+    .ph-jeep { animation-name: ph-jeep; }
+
+    /* each section arrives: the title settles from wide, airy tracking into its set width, then the ornament inks in */
+    .pro-section > .pro-title { animation: title-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; }
+    .pro-section .ornament path[pathLength] {
+      stroke-dasharray: 1; animation: ink-draw linear both; animation-timeline: view(); animation-range: entry 100% cover 24%;
+    }
+    .pro-section .ornament-gem { transform-box: fill-box; transform-origin: center; animation: gem-set linear both; animation-timeline: view(); animation-range: cover 14% cover 28%; }
+
+    /* the night hills rise as the footer comes up, and the moon rises behind them */
+    .night-ridge { view-timeline: --ridge block; }
+    .nr-far { animation: nr-rise linear both; animation-timeline: --ridge; animation-range: entry 0% entry 100%; }
+    .pro-footer { view-timeline: --foot block; }
+    .night-moon { animation: moon-rise linear both; animation-timeline: --foot; animation-range: entry 10% entry 100%; }
+    .night-stars { animation: stars-in linear both; animation-timeline: --foot; animation-range: entry 0% entry 80%; }
+
+    /* game worlds: each story card is a comic panel that flips up out of the ground as the road brings it up,
+       tied to the scroll like the jeep (no one-shot trigger, so scrolling back plays it back) */
+    .story-cards > * { animation: panel-up linear both; animation-timeline: view(); animation-range: entry 0% entry 42vh; --tilt: -2.5deg; }
+    .story-cards > :nth-child(even) { --tilt: 2.5deg; }
+  }
+}
+
+@keyframes rule-grow { to { transform: scaleX(1); } }
+@keyframes car-drive { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes ph-sun { to { transform: translateY(190px); } }
+@keyframes ph-birds { to { transform: translate(-90px, -40px); opacity: 0; } }
+@keyframes ph-far { to { transform: translateY(70px); } }
+@keyframes ph-mid { to { transform: translateY(42px); } }
+@keyframes ph-near { to { transform: translateY(18px); } }
+@keyframes ph-jeep { to { transform: translate(520px, -14px); } }
+@keyframes title-settle { from { opacity: 0; letter-spacing: 0.42em; filter: blur(3px); } to { opacity: 1; letter-spacing: 0.14em; filter: blur(0); } }
+@keyframes ink-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes gem-set { from { transform: scale(0) rotate(-90deg); } to { transform: none; } }
+@keyframes nr-rise { from { transform: translateY(45px); } }
+@keyframes moon-rise { from { transform: translateY(70px); opacity: 0; } }
+@keyframes stars-in { from { opacity: 0; } }
+@keyframes panel-up { from { translate: 0 56px; rotate: var(--tilt); scale: 0.94; } to { translate: 0 0; rotate: 0deg; scale: 1; } }

@@ -44,6 +44,8 @@ export function MuteButton({ muted, onToggle, small = false }: { muted: boolean;
 /** Floating pill to hop between worlds without going back to the menu. */
 export function StageSwitcher({ current }: { current: string }) {
   const [open, setOpen] = useState(false);
+  // the page is kept alive between visits (Cache Components), so never come back to an open menu
+  useEffect(() => () => setOpen(false), []);
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => {
@@ -83,7 +85,7 @@ export function StageSwitcher({ current }: { current: string }) {
               </Link>
             ),
           )}
-          <Link href="/" role="menuitem" className="stage-item mt-1 border-t-2 border-black/40 pt-2" onClick={() => sfx.click()}>
+          <Link href="/" role="menuitem" className="stage-item mt-1 border-t-2 border-black/40 pt-2" onClick={() => { sfx.click(); setOpen(false); }}>
             <span className="menu-back" aria-hidden /><span className="outline-text">MAIN MENU</span>
           </Link>
         </div>

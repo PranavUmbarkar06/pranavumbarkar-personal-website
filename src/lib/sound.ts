@@ -11,6 +11,8 @@ let music: HTMLAudioElement | null = null;
 let muted = false;
 let engineGain: GainNode | null = null;
 let engineWanted = true;
+let musicWanted = false; // true only while the lobby (stage select) is on screen
+let fadeRaf = 0;
 
 function ensure() {
   if (ctx || typeof window === "undefined") return ctx;
@@ -21,14 +23,35 @@ function ensure() {
   master.gain.value = muted ? 0 : sound.volume;
   master.connect(ctx.destination);
   startEngine();
-  if (sound.music) {
+  if (musicWanted) fadeMusic(true);
+  return ctx;
+}
+
+/** Lobby music: created on first use, faded in and out rather than cut. Paused (not reset) when you
+    leave, so coming back to the lobby picks the tune up where it left off. */
+function fadeMusic(on: boolean) {
+  if (typeof window === "undefined" || !sound.music) return;
+  if (!music) {
+    if (!on) return;
     music = new Audio(sound.music);
     music.loop = true;
-    music.volume = sound.volume;
-    music.muted = muted;
-    music.play().catch(() => {});
+    music.preload = "auto";
+    music.volume = 0;
   }
-  return ctx;
+  const el = music;
+  el.muted = muted;
+  cancelAnimationFrame(fadeRaf);
+  const from = el.volume, to = on ? sound.musicVolume : 0;
+  const t0 = performance.now(), dur = on ? 900 : 450;
+  if (on) el.play().catch(() => {}); // blocked until the first tap; unlock() retries
+  const step = (t: number) => {
+    // the first frame's timestamp can be a hair before t0, so clamp: volume outside 0..1 throws
+    const k = Math.min(1, Math.max(0, (t - t0) / dur));
+    el.volume = Math.min(1, Math.max(0, from + (to - from) * k));
+    if (k < 1) fadeRaf = requestAnimationFrame(step);
+    else if (!on) el.pause();
+  };
+  fadeRaf = requestAnimationFrame(step);
 }
 
 /** Low idle engine hum that loops quietly in the background. */
@@ -78,6 +101,16 @@ export const sfx = {
   unlock() {
     const c = ensure();
     if (c && c.state === "suspended") c.resume();
+    if (musicWanted && music?.paused) fadeMusic(true);
+  },
+  /** Lobby music on/off: the stage select turns it on while it is showing. */
+  musicOn() {
+    musicWanted = true;
+    if (ctx) fadeMusic(true); // before the first tap there is nothing to play yet; ensure() starts it
+  },
+  musicOff() {
+    musicWanted = false;
+    fadeMusic(false);
   },
   swipe() { tone(420, 0, 0.09, "triangle", 760, 0.5); },
   start() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.14)); },

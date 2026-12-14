@@ -69,3 +69,29 @@ Air added between the viewer and the art, without softening the chunky cartoon p
 - **Ground mist:** soft clouds roll across the road in front of the scenery (stage smoke in Music) and over the hills on the landing page.
 - **Floating cards:** story cards get a soft blurred lift under their hard ink shadow, so they hang in the air.
 - Everything is behind the cards and pointer-transparent, and it stops under reduced motion.
+
+## Pass 4: scroll as an experience (14 Dec 2026)
+
+Motion is pure CSS scroll-driven animation (`animation-timeline: scroll()/view()`) behind `@supports` and `prefers-reduced-motion: no-preference`, so every element is visible by default and browsers without support get the static page.
+
+| Area | Change |
+| --- | --- |
+| Recruiter hero | Scrolling past it pulls the engraving apart in depth: ridges drift at different speeds, the sun sets behind the far ridge, birds leave, the jeep drives on along the road |
+| Recruiter nav | A rust rule along the nav's bottom edge fills with reading progress, and a tiny jeep drives it |
+| Section titles | Tracking settles from wide to set width as the title arrives; the ornament then inks itself in and its diamond turns into place |
+| Stats | Count up once when they first scroll into view (final value is server-rendered) |
+| Footer | Ends on the hero's hills at night: two-layer ridge rises as it arrives, a banded moon (echoing the hero sun) rises over a few stars |
+| Hovers | Buttons fill with ink from the bottom; project cards print the hero's double rule; achievement rows draw a rust underline |
+| Game worlds | Story cards flip up out of the ground as the road brings them up (scrubbed with the scroll, alternating tilt); photos lean in on hover inside a still frame |
+
+## Pass 5: smoothness + default world (14 Dec 2026)
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Stutter while driving, worst at checkpoints | The whole full-screen scene SVG was repainted every scroll frame (camera moved via SVG `transform` attributes); each checkpoint crossfaded a full-screen photo with an animated blur; React re-rendered every tree, note and lamp on each checkpoint | Ground, far and mid layers are now separate `<svg>` elements slid with `translate3d` (drawn once, moved on the GPU); sky photos fade with opacity/scale only and are `visibility: hidden` when off; scene art is memoised so a checkpoint only re-renders the signposts |
+| Music world heaviest | Every card had a 26px blurred `filter: drop-shadow` that was redrawn as cards moved | The soft float shadow is now part of each card's `box-shadow` (`--float`); only the clipped shout banner keeps the filter |
+| Jeep jumping mid-scroll on phones | Scene sized to `innerHeight`, which changes as the address bar slides | Scene sized to `100lvh`, re-measured only when the width or large-viewport height really changes |
+| Carousel | Opened on Treks | Opens on Projects |
+
+Headless Chrome, 1440×900, 50 wheel steps (software rendering, so real devices do better): Treks slow frames (>33 ms) 56 → 10, Music 65 → 33 and main-thread long tasks 366 ms → 0.
+Navigation between worlds (menu, NEXT button, back) works in dev and production. The "stuck after one map" freeze reproduced only when an old server kept running against a rebuilt `.next` folder: stop every `next dev`/`next start` before rebuilding.

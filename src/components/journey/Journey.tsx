@@ -43,9 +43,11 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
   const instrRefs = useRef<(SVGGElement | null)[]>([]);
   const { muted, toggle } = useSound();
 
-  const worldRef = useRef<SVGGElement>(null);
-  const farRef = useRef<SVGGElement>(null);
-  const midRef = useRef<SVGGElement>(null);
+  // the moving layers are whole <svg> elements moved with a CSS transform, so the browser can keep each
+  // one as a ready-drawn GPU layer and just slide it, instead of repainting the full scene every frame
+  const worldRef = useRef<SVGSVGElement>(null);
+  const farRef = useRef<SVGSVGElement>(null);
+  const midRef = useRef<SVGSVGElement>(null);
   const jeepRef = useRef<SVGGElement>(null);
   const bodyRef = useRef<SVGGElement>(null);
   const meterRef = useRef<HTMLSpanElement>(null);
@@ -83,18 +85,27 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let anchors: [number, number][] = [];
 
-    let viewW = 800, groundLine = 620, jeepAt = 0.4;
+    let viewW = 800, groundLine = 620, jeepAt = 0.4, u = 1;
+    let sizedW = 0, sizedH = 0;
+    // The scene is sized to the *large* viewport height (100lvh), which does not change when a phone's
+    // address bar slides in and out. Sizing to innerHeight made the scene rescale and the jeep jump mid-scroll.
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;top:0;height:100lvh;width:0;visibility:hidden;pointer-events:none";
+    document.body.appendChild(probe);
     function measure() {
-      const vh = window.innerHeight, vwPx = window.innerWidth;
-      const phone = vwPx <= 700;
-      const u = (vh * (phone ? 0.42 : 0.5)) / SCENE_H; // px per scene unit (keeps the jeep a sensible size)
-      viewW = vwPx / u;
-      const viewH = vh / u;
-      groundLine = viewH * (phone ? 0.8 : 0.78); // where the grass sits on screen
-      // wide screens: the story column moves right (.feed-col), so the jeep drives in the open space on the left
-      jeepAt = vwPx >= 1180 ? 0.17 : 0.4;
-      setView({ w: viewW, h: viewH });
-      const max = document.documentElement.scrollHeight - vh;
+      const vh = probe.offsetHeight || window.innerHeight, vwPx = window.innerWidth;
+      if (vwPx !== sizedW || vh !== sizedH) {
+        sizedW = vwPx; sizedH = vh;
+        const phone = vwPx <= 700;
+        u = (vh * (phone ? 0.42 : 0.5)) / SCENE_H; // px per scene unit (keeps the jeep a sensible size)
+        viewW = vwPx / u;
+        const viewH = vh / u;
+        groundLine = viewH * (phone ? 0.8 : 0.78); // where the grass sits on screen
+        // wide screens: the story column moves right (.feed-col), so the jeep drives in the open space on the left
+        jeepAt = vwPx >= 1180 ? 0.17 : 0.4;
+        setView({ w: viewW, h: viewH });
+      }
+      const max = document.documentElement.scrollHeight - window.innerHeight;
       // checkpoint i's heading reaches 55% of the screen  →  jeep is at flag i
       anchors = [[0, JEEP_START]];
       sectionRefs.current.forEach((el, i) => {
@@ -130,9 +141,12 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
       const lift = road.groundY(x) - 285; // how high the road has climbed here
       const base = groundLine - 285; // pushes the 400-unit scene art down to the ground line
 
-      worldRef.current?.setAttribute("transform", `translate(${-camX} ${base - lift})`);
-      farRef.current?.setAttribute("transform", `translate(${-camX * 0.15} ${base - lift * 0.12})`);
-      midRef.current?.setAttribute("transform", `translate(${-camX * 0.4} ${base - lift * 0.35})`);
+      const slide = (el: SVGSVGElement | null, dx: number, dy: number) => {
+        if (el) el.style.transform = `translate3d(${(dx * u).toFixed(1)}px, ${(dy * u).toFixed(1)}px, 0)`;
+      };
+      slide(worldRef.current, -camX, base - lift);
+      slide(farRef.current, -camX * 0.15, base - lift * 0.12);
+      slide(midRef.current, -camX * 0.4, base - lift * 0.35);
       jeepRef.current?.setAttribute("transform", `translate(${x} ${ground}) rotate(${tilt})`);
 
       // wheels turn exactly as far as the jeep moved
@@ -191,6 +205,7 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
       window.removeEventListener("resize", onResize);
       ro.disconnect();
       clearTimeout(stopTimer);
+      probe.remove();
     };
   }, [road, milestones, spots, hall]);
 
@@ -206,6 +221,130 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
     return () => io.disconnect();
   }, []);
 
+  /* ---------- scene art ----------
+     Built once per world/size, not on every checkpoint: reaching a checkpoint only re-renders the signposts. */
+  const vb = `0 0 ${view.w} ${view.h}`;
+  const backLayers = useMemo(() => (
+    <>
+      <svg className="absolute inset-0 h-full w-full" viewBox={vb} preserveAspectRatio="xMinYMin slice">
+        {hall ? (
+          <>
+            <HallDefs />
+            <HallDome cx={view.w * 0.5} cy={view.h * 0.78 - 285 + 120} r={Math.min(560, view.w * 0.62)} />
+          </>
+        ) : city ? (
+          <>
+            <CityDefs />
+            <CitySun cx={view.w * 0.62} cy={view.h * 0.79 - 285 + 200} r={Math.min(150, view.w * 0.2)} />
+          </>
+        ) : null}
+      </svg>
+      <svg ref={farRef} className="scene-layer" viewBox={vb} preserveAspectRatio="xMinYMin slice">
+        {hall ? <Balconies w={road.end * 0.15 + 3000} base={335} />
+          : city ? <Skyline buildings={farCity} base={272} fills={["#4a1d72", "#3d1866", "#55207a"]} windows="win-far" stroke={2} />
+          : (
+            <>
+              <path d={far.range} fill="#9fb4c8" stroke="#111" strokeWidth={2.5} strokeLinejoin="round" />
+              <path d={far.caps} fill="#fff" stroke="#111" strokeWidth={2} strokeLinejoin="round" />
+            </>
+          )}
+      </svg>
+      <svg ref={midRef} className="scene-layer" viewBox={vb} preserveAspectRatio="xMinYMin slice">
+        {hall ? <Arcade w={road.end * 0.4 + 3000} base={292} />
+          : city ? (
+            <>
+              {midPalms.map((p, i) => <Palm key={i} {...p} dark="#1c0c33" />)}
+              <Skyline buildings={midCity} base={292} fills={["#2b1a5a", "#5a2470", "#1f3566"]} windows="win-mid"
+                trims={[NEON.pink, NEON.teal, NEON.orange]} />
+            </>
+          )
+          : <path d={mid.range} fill="#6f9a77" stroke="#111" strokeWidth={2.5} strokeLinejoin="round" />}
+      </svg>
+    </>
+  ), [vb, view.w, view.h, hall, city, road.end, far, mid, farCity, midCity, midPalms]);
+
+  const groundArt = useMemo(() => (
+    <>
+      <defs>
+        <linearGradient id="grass" gradientUnits="userSpaceOnUse" x1={-400} y1={0} x2={road.end + 1200} y2={0}>
+          {grassStops.map((s, i) => <stop key={i} offset={s.o} stopColor={s.c} />)}
+        </linearGradient>
+        <pattern id="pebbles" width={60} height={40} patternUnits="userSpaceOnUse">
+          <circle cx={10} cy={12} r={3} fill="#5e3a17" opacity={0.5} />
+          <circle cx={42} cy={30} r={2.4} fill="#5e3a17" opacity={0.5} />
+          <circle cx={30} cy={6} r={1.6} fill="#c08a52" opacity={0.6} />
+        </pattern>
+      </defs>
+      {hall && staff ? (
+        <>
+          {spots.map((sp, k) => (
+            <g key={k} transform={`translate(${sp.x} ${sp.y})`}>
+              <g ref={(el) => { instrRefs.current[k] = el; }} className="instr"><Instrument kind={sp.kind} /></g>
+            </g>
+          ))}
+          <path d={road.groundPath} fill={HALL.ink} />
+          <path d={road.surface} fill="none" stroke={HALL.electric} strokeWidth={46} opacity={0.12} transform={`translate(0 ${STAFF_GAP * 2})`} />
+          {[0, 1, 2, 3, 4].map((k) => (
+            <path key={k} d={road.surface} fill="none" stroke={HALL.line} strokeWidth={k === 0 ? 2.6 : 1.7} transform={`translate(0 ${k * STAFF_GAP})`} />
+          ))}
+          <Clef x={-200} y={round1(road.groundY(-200))} />
+          {staff.bars.map((b, i) => (
+            <path key={i} d={`M${b.x} ${b.y} V${b.y + STAFF_GAP * 4}`} stroke={HALL.line} strokeWidth={1.8} />
+          ))}
+          {staff.notes.map((n, i) => {
+            const stemX = n.x - 5.2, end = n.beam !== undefined ? Math.max(n.y, n.beam) + 30 : n.y + 28;
+            return (
+              <g key={i}>
+                {n.sharp && <text x={n.x - 20} y={n.y + 5} className="staff-acc">♯</text>}
+                <ellipse cx={n.x} cy={n.y} rx={6} ry={4.3} transform={`rotate(-22 ${n.x} ${n.y})`}
+                  fill={n.open ? HALL.ink : HALL.line} stroke={HALL.line} strokeWidth={n.open ? 2 : 0} />
+                <path d={`M${stemX} ${n.y + 1} V${end}`} stroke={HALL.line} strokeWidth={1.7} />
+                {n.beam !== undefined && (
+                  <>
+                    <ellipse cx={n.x + 62} cy={n.beam} rx={6} ry={4.3} transform={`rotate(-22 ${n.x + 62} ${n.beam})`} fill={HALL.line} />
+                    <path d={`M${stemX + 62} ${n.beam + 1} V${end}`} stroke={HALL.line} strokeWidth={1.7} />
+                    <path d={`M${stemX} ${end} H${stemX + 62}`} stroke={HALL.line} strokeWidth={5} />
+                  </>
+                )}
+              </g>
+            );
+          })}
+          {staff.dyn.map((d, i) => <text key={i} x={d.x} y={d.y + STAFF_GAP * 4 + 26} className="staff-dyn">{d.t}</text>)}
+          {lights.map((l, i) => (
+            <g key={i}>
+              <circle cx={l.x} cy={l.y} r={9} fill="url(#lamp-dot)" opacity={0.55} />
+              <circle cx={l.x} cy={l.y} r={2} fill="#fff" />
+            </g>
+          ))}
+        </>
+      ) : city ? (
+        <>
+          {road.pines.map((p, i) => i % 3 === 1
+            ? <StreetLamp key={i} x={p.x} y={p.y} s={0.9 + (p.s - 1) * 0.3} />
+            : <Palm key={i} x={p.x} y={p.y} s={p.s * 0.85} lean={i % 2 ? 1 : -1} />)}
+          <path d={road.groundPath} fill="#2a2140" />
+          <path d={road.surface} fill="none" stroke="#d9c6f2" strokeWidth={22} transform="translate(0 9)" />
+          <path d={road.surface} fill="none" stroke="#111" strokeWidth={3.5} />
+          <path d={road.surface} fill="none" stroke="#111" strokeWidth={3} transform="translate(0 20)" />
+          <path d={road.surface} fill="none" stroke={NEON.pink} strokeWidth={3} transform="translate(0 24)" />
+          <path d={road.surface} fill="none" stroke={NEON.yellow} strokeWidth={4} strokeDasharray="34 26" transform="translate(0 58)" />
+        </>
+      ) : (
+        <>
+          {road.pines.map((p, i) => <Pine key={i} {...p} />)}
+          <path d={road.groundPath} fill="#8a5a2b" />
+          <path d={road.groundPath} fill="url(#pebbles)" transform="translate(0 26)" />
+          <path d={road.surface} fill="none" stroke="url(#grass)" strokeWidth={22} transform="translate(0 9)" />
+          <path d={road.surface} fill="none" stroke="#111" strokeWidth={3.5} />
+          <path d={road.surface} fill="none" stroke="#111" strokeWidth={2} opacity={0.35} transform="translate(0 20)" />
+          {road.rocks.map((r, i) => (
+            <ellipse key={i} cx={r.x} cy={r.y + 14} rx={9 * r.s} ry={5 * r.s} fill="#6b4a2a" stroke="#111" strokeWidth={2} />
+          ))}
+        </>
+      )}
+    </>
+  ), [road, grassStops, hall, city, staff, spots, lights]);
+
   const realStops = milestones.filter((m) => !m.finish).length;
   // checkpoint ticks on the progress bar, at the same road fractions the meter fills by
   const ticks = milestones
@@ -218,7 +357,7 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
   return (
     <div className={`journey ${city ? "theme-city" : ""} ${hall ? "theme-hall" : ""}`}>
       {/* ---------- back: landscape, fixed behind the whole page ---------- */}
-      <div className="fixed inset-0 z-0" aria-hidden>
+      <div className="fixed inset-x-0 top-0 z-0 h-lvh overflow-hidden" aria-hidden>
         <div className={`absolute inset-0 ${city ? "city-sky" : hall ? "hall-sky" : "bg-gradient-to-b from-[#6ec6ff] to-[#d7f0ff]"}`}>
           {hall && <><div className="spot spot-l" /><div className="spot spot-r" /></>}
         </div>
@@ -232,134 +371,26 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
           )}
         </div>
 
-        <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${view.w} ${view.h}`} preserveAspectRatio="xMinYMin slice">
-          {hall ? (
-            <>
-              <HallDefs />
-              <HallDome cx={view.w * 0.5} cy={view.h * 0.78 - 285 + 120} r={Math.min(560, view.w * 0.62)} />
-              <g ref={farRef}><Balconies w={road.end * 0.15 + 3000} base={335} /></g>
-              <g ref={midRef}><Arcade w={road.end * 0.4 + 3000} base={292} /></g>
-            </>
-          ) : city ? (
-            <>
-              <CityDefs />
-              <CitySun cx={view.w * 0.62} cy={view.h * 0.79 - 285 + 200} r={Math.min(150, view.w * 0.2)} />
-              <g ref={farRef}>
-                <Skyline buildings={farCity} base={272} fills={["#4a1d72", "#3d1866", "#55207a"]} windows="win-far" stroke={2} />
-              </g>
-              <g ref={midRef}>
-                {midPalms.map((p, i) => <Palm key={i} {...p} dark="#1c0c33" />)}
-                <Skyline buildings={midCity} base={292} fills={["#2b1a5a", "#5a2470", "#1f3566"]} windows="win-mid"
-                  trims={[NEON.pink, NEON.teal, NEON.orange]} />
-              </g>
-            </>
-          ) : (
-          <>
-          <g ref={farRef}>
-            <path d={far.range} fill="#9fb4c8" stroke="#111" strokeWidth={2.5} strokeLinejoin="round" />
-            <path d={far.caps} fill="#fff" stroke="#111" strokeWidth={2} strokeLinejoin="round" />
-          </g>
-          <g ref={midRef}>
-            <path d={mid.range} fill="#6f9a77" stroke="#111" strokeWidth={2.5} strokeLinejoin="round" />
-          </g>
-          </>
-          )}
-        </svg>
+        {backLayers}
         <div className="atmo-haze" />
         <div className="atmo-light" />
         <div className="atmo-motes" />
       </div>
 
       {/* ---------- front: ground strip (grass, dirt, trees, signs, jeep) ---------- */}
-      <svg className="pointer-events-none fixed inset-0 z-20 h-full w-full" viewBox={`0 0 ${view.w} ${view.h}`} preserveAspectRatio="xMinYMin slice" aria-hidden>
-          <defs>
-            <linearGradient id="grass" gradientUnits="userSpaceOnUse" x1={-400} y1={0} x2={road.end + 1200} y2={0}>
-              {grassStops.map((s, i) => <stop key={i} offset={s.o} stopColor={s.c} />)}
-            </linearGradient>
-            <pattern id="pebbles" width={60} height={40} patternUnits="userSpaceOnUse">
-              <circle cx={10} cy={12} r={3} fill="#5e3a17" opacity={0.5} />
-              <circle cx={42} cy={30} r={2.4} fill="#5e3a17" opacity={0.5} />
-              <circle cx={30} cy={6} r={1.6} fill="#c08a52" opacity={0.6} />
-            </pattern>
-          </defs>
-          <g ref={worldRef}>
-            {hall && staff ? (
-              <>
-                {spots.map((sp, k) => (
-                  <g key={k} transform={`translate(${sp.x} ${sp.y})`}>
-                    <g ref={(el) => { instrRefs.current[k] = el; }} className="instr"><Instrument kind={sp.kind} /></g>
-                  </g>
-                ))}
-                <path d={road.groundPath} fill={HALL.ink} />
-                <path d={road.surface} fill="none" stroke={HALL.electric} strokeWidth={46} opacity={0.12} transform={`translate(0 ${STAFF_GAP * 2})`} />
-                {[0, 1, 2, 3, 4].map((k) => (
-                  <path key={k} d={road.surface} fill="none" stroke={HALL.line} strokeWidth={k === 0 ? 2.6 : 1.7} transform={`translate(0 ${k * STAFF_GAP})`} />
-                ))}
-                <Clef x={-200} y={round1(road.groundY(-200))} />
-                {staff.bars.map((b, i) => (
-                  <path key={i} d={`M${b.x} ${b.y} V${b.y + STAFF_GAP * 4}`} stroke={HALL.line} strokeWidth={1.8} />
-                ))}
-                {staff.notes.map((n, i) => {
-                  const stemX = n.x - 5.2, end = n.beam !== undefined ? Math.max(n.y, n.beam) + 30 : n.y + 28;
-                  return (
-                    <g key={i}>
-                      {n.sharp && <text x={n.x - 20} y={n.y + 5} className="staff-acc">♯</text>}
-                      <ellipse cx={n.x} cy={n.y} rx={6} ry={4.3} transform={`rotate(-22 ${n.x} ${n.y})`}
-                        fill={n.open ? HALL.ink : HALL.line} stroke={HALL.line} strokeWidth={n.open ? 2 : 0} />
-                      <path d={`M${stemX} ${n.y + 1} V${end}`} stroke={HALL.line} strokeWidth={1.7} />
-                      {n.beam !== undefined && (
-                        <>
-                          <ellipse cx={n.x + 62} cy={n.beam} rx={6} ry={4.3} transform={`rotate(-22 ${n.x + 62} ${n.beam})`} fill={HALL.line} />
-                          <path d={`M${stemX + 62} ${n.beam + 1} V${end}`} stroke={HALL.line} strokeWidth={1.7} />
-                          <path d={`M${stemX} ${end} H${stemX + 62}`} stroke={HALL.line} strokeWidth={5} />
-                        </>
-                      )}
-                    </g>
-                  );
-                })}
-                {staff.dyn.map((d, i) => <text key={i} x={d.x} y={d.y + STAFF_GAP * 4 + 26} className="staff-dyn">{d.t}</text>)}
-                {lights.map((l, i) => (
-                  <g key={i}>
-                    <circle cx={l.x} cy={l.y} r={9} fill="url(#lamp-dot)" opacity={0.55} />
-                    <circle cx={l.x} cy={l.y} r={2} fill="#fff" />
-                  </g>
-                ))}
-              </>
-            ) : city ? (
-              <>
-                {road.pines.map((p, i) => i % 3 === 1
-                  ? <StreetLamp key={i} x={p.x} y={p.y} s={0.9 + (p.s - 1) * 0.3} />
-                  : <Palm key={i} x={p.x} y={p.y} s={p.s * 0.85} lean={i % 2 ? 1 : -1} />)}
-                <path d={road.groundPath} fill="#2a2140" />
-                <path d={road.surface} fill="none" stroke="#d9c6f2" strokeWidth={22} transform="translate(0 9)" />
-                <path d={road.surface} fill="none" stroke="#111" strokeWidth={3.5} />
-                <path d={road.surface} fill="none" stroke="#111" strokeWidth={3} transform="translate(0 20)" />
-                <path d={road.surface} fill="none" stroke={NEON.pink} strokeWidth={3} transform="translate(0 24)" />
-                <path d={road.surface} fill="none" stroke={NEON.yellow} strokeWidth={4} strokeDasharray="34 26" transform="translate(0 58)" />
-              </>
-            ) : (
-              <>
-                {road.pines.map((p, i) => <Pine key={i} {...p} />)}
-                <path d={road.groundPath} fill="#8a5a2b" />
-                <path d={road.groundPath} fill="url(#pebbles)" transform="translate(0 26)" />
-                <path d={road.surface} fill="none" stroke="url(#grass)" strokeWidth={22} transform="translate(0 9)" />
-                <path d={road.surface} fill="none" stroke="#111" strokeWidth={3.5} />
-                <path d={road.surface} fill="none" stroke="#111" strokeWidth={2} opacity={0.35} transform="translate(0 20)" />
-                {road.rocks.map((r, i) => (
-                  <ellipse key={i} cx={r.x} cy={r.y + 14} rx={9 * r.s} ry={5 * r.s} fill="#6b4a2a" stroke="#111" strokeWidth={2} />
-                ))}
-              </>
-            )}
-            {milestones.map((m, i) => (
-              <Signpost key={m.id} x={road.xs[i]} y={round1(road.groundY(road.xs[i]))} m={m} on={i <= active} look={city ? "neon" : hall ? "hall" : "wood"} />
-            ))}
-            <g ref={jeepRef}>
-              <g transform="scale(.9)">
-                <g ref={bodyRef} className="jeep-body"><Jeep v={vehicle} /></g>
-              </g>
+      <div className="scene-clip pointer-events-none fixed inset-x-0 top-0 z-20 h-lvh" aria-hidden>
+        <svg ref={worldRef} className="scene-layer" viewBox={`0 0 ${view.w} ${view.h}`} preserveAspectRatio="xMinYMin slice">
+          {groundArt}
+          {milestones.map((m, i) => (
+            <Signpost key={m.id} x={road.xs[i]} y={round1(road.groundY(road.xs[i]))} m={m} on={i <= active} look={city ? "neon" : hall ? "hall" : "wood"} />
+          ))}
+          <g ref={jeepRef}>
+            <g transform="scale(.9)">
+              <g ref={bodyRef} className="jeep-body"><Jeep v={vehicle} /></g>
             </g>
           </g>
-      </svg>
+        </svg>
+      </div>
       <div className="atmo-mist" aria-hidden />
 
       {/* ---------- HUD ---------- */}
@@ -406,7 +437,7 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
                   </p>
                 </div>
               </header>
-              <div className="flex flex-col gap-4">
+              <div className="story-cards flex flex-col gap-4">
                 {m.cards.map((c, j) => (
                   <Card key={j} card={c} theme={theme} />
                 ))}

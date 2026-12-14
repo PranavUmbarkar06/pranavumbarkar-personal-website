@@ -9,6 +9,8 @@ import { BriefcaseIcon, HostFigure, LockIcon, Scene, SpotifyIcon, TrophyIcon } f
 import { MuteButton, useSound } from "./hud";
 
 const n = worlds.length;
+/** the card the carousel opens on */
+const FIRST = Math.max(0, worlds.findIndex((w) => w.id === "projects"));
 
 /** -2..2 style offset of card i from the current card, wrapping around. */
 function offset(i: number, cur: number) {
@@ -19,7 +21,7 @@ function offset(i: number, cur: number) {
 
 export default function StageSelect() {
   const router = useRouter();
-  const [cur, setCur] = useState(0);
+  const [cur, setCur] = useState(FIRST);
   const [shake, setShake] = useState(0);
   const [loadingKey, setLoadingKey] = useState(0); // 0 = closed, otherwise remounts the loader
   const [drag, setDrag] = useState<number | null>(null);
@@ -43,10 +45,20 @@ export default function StageSelect() {
     sfx.rev();
     setCur(i);
     setLoadingKey((k) => k + 1);
-    const id = worlds[i].id;
-    router.prefetch(`/world/${id}`);
-    setTimeout(() => router.push(`/world/${id}`), 1300);
+    router.prefetch(`/world/${worlds[i].id}`);
   }, [router]);
+
+  // The loader drives the navigation, and is tied to the loader being open: closing it (Escape) cancels the trip.
+  useEffect(() => {
+    if (!loadingKey) return;
+    const t = setTimeout(() => router.push(`/world/${worlds[cur].id}`), 1300);
+    return () => clearTimeout(t);
+  }, [loadingKey, cur, router]);
+
+  // Cache Components keeps this page alive (hidden) while you are in a world, with its state intact, and
+  // shows it again on MAIN MENU. Effects do re-run, so close the loader whenever the page is hidden;
+  // otherwise you come back to a loader that is still "warming up" and never finishes.
+  useEffect(() => () => setLoadingKey(0), []);
 
   const start = useCallback(() => {
     if (worlds[cur].locked) {
@@ -58,7 +70,13 @@ export default function StageSelect() {
   }, [cur, launch]);
 
   const { muted, toggle: toggleMute } = useSound();
-  useEffect(() => sfx.engineOn(), []);
+  // engine idle + lobby music while this screen shows; the music fades out when you leave for a world
+  // (this page is kept alive while hidden, so the cleanup runs on leave and the effect again on return)
+  useEffect(() => {
+    sfx.engineOn();
+    sfx.musicOn();
+    return () => sfx.musicOff();
+  }, []);
 
   // card width drives how far side cards sit
   useLayoutEffect(() => {

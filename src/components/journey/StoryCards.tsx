@@ -32,7 +32,7 @@ export function Card({ card, theme }: { card: StoryCard; theme?: JourneyTheme })
         <figure className="comic p-2.5!">
           <div className={`grid gap-2 ${card.photos.length === 1 ? "" : card.photos.length === 2 ? "grid-cols-2" : "grid-cols-2 [&>*:first-child]:col-span-2"}`}>
             {card.photos.map((p, i) => (
-              <div key={i} className={`relative overflow-hidden rounded-md border-[3px] border-ink bg-[#dfe7ee] ${card.photos.length === 1 || i === 0 ? "aspect-[16/10]" : "aspect-square"}`}>
+              <div key={i} className={`photo-frame relative overflow-hidden rounded-md border-[3px] border-ink bg-[#dfe7ee] ${card.photos.length === 1 || i === 0 ? "aspect-[16/10]" : "aspect-square"}`}>
                 <PhotoArt photo={p} />
               </div>
             ))}
@@ -70,7 +70,7 @@ export function Card({ card, theme }: { card: StoryCard; theme?: JourneyTheme })
 function ProjectCard({ card }: { card: Extract<StoryCard, { kind: "project" }> }) {
   return (
     <article className="comic project-card p-0! overflow-hidden">
-      <div className="relative aspect-[16/9] border-b-4 border-ink">
+      <div className="photo-frame relative aspect-[16/9] overflow-hidden border-b-4 border-ink">
         <PhotoArt photo={card.image} />
         {card.status && <span className="status-badge">{card.status}</span>}
       </div>

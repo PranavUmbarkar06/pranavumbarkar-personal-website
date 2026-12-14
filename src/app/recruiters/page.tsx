@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { portfolio, PREVIEW, range } from "@/content/portfolio";
 import { Ornament, ProHero } from "@/components/pro/art";
+import { CountUp } from "@/components/pro/CountUp";
 import { Entry, external, ProjectCard, ProShell, Section, SeeAll, socials } from "@/components/pro/shell";
 
 const { profile, contact, stats, internships, projects, liveProjects, skills, positions, achievements, education } = portfolio;
@@ -16,7 +17,7 @@ export default function RecruitersPage() {
   return (
     <ProShell>
       {/* ---------- hero art ---------- */}
-      <header className="px-3 pt-5 sm:px-6">
+      <header className="pro-hero px-3 pt-5 sm:px-6">
         <div className="pro-frame mx-auto h-[clamp(200px,38vw,440px)] max-w-6xl overflow-hidden">
           <ProHero />
         </div>
@@ -46,7 +47,7 @@ export default function RecruitersPage() {
           <dl className="mx-auto mt-14 grid max-w-4xl grid-cols-2 border-y border-[var(--pro-line)] sm:grid-cols-4">
             {stats.map((s, i) => (
               <div key={s.label} className={`px-3 py-6 ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t sm:border-t-0" : ""} ${i === 2 ? "sm:border-l" : ""} border-[var(--pro-line)]`}>
-                <dt className="pro-display text-4xl text-[var(--pro-rust)]">{s.value}</dt>
+                <dt className="pro-display text-4xl text-[var(--pro-rust)]"><CountUp value={s.value} /></dt>
                 <dd className="pro-caps mt-2 text-[11px]! text-[var(--pro-muted)]">{s.label}</dd>
               </div>
             ))}
@@ -100,7 +101,7 @@ export default function RecruitersPage() {
         <Section id="achievements" title="Achievements">
           <ul className="flex flex-col divide-y divide-[var(--pro-line)]/25">
             {achievements.slice(0, PREVIEW.achievements).map((a, i) => (
-              <li key={a.title} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+              <li key={a.title} className="pro-row flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
                 <Link href={`/recruiters/achievements#a${i + 1}`} className="hover:text-[var(--pro-rust)]">
                   <span className="pro-display">{a.title}</span>
                   {a.detail && <span className="italic text-[var(--pro-muted)]">, {a.detail}</span>}

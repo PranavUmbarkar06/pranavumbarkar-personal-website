@@ -115,7 +115,8 @@ export const links = {
 /** Sound is on by default; visitors can mute it with the speaker button. */
 export const sound = {
   volume: 0.12, // 0..1, keep it tiny
-  // Optional background music file in /public/audio, e.g. "/audio/theme.mp3".
-  // "" = just the little engine hum and button blips.
-  music: "",
+  // Lobby music: loops on the stage-select screen only and fades out when you enter a world.
+  // A file in /public/audio, e.g. "/audio/theme.mp3". "" = just the little engine hum and button blips.
+  music: "/audio/hcr_audio.mp3",
+  musicVolume: 0.35, // 0..1
 };
