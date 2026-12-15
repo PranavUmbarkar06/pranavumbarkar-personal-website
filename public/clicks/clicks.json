@@ -1,0 +1,53 @@
+{
+  "_help": "Photo N in this folder (1.jpeg, 2.jpeg...) goes with entry \"N\" below. Only story is needed; title, when (\"2025-10\") and where are optional.",
+  "1": {
+    "title": "Barefoot at the top",
+    "where": "Tungnath",
+    "story": "The first photo I took after one of the most exhausting treks of my life. It was 2°C with a light drizzle, and since shoes aren't allowed inside the temple, I stood there barefoot on freezing stone. Couldn't feel my feet. Didn't care."
+  },
+  "2": {
+    "title": "Too tall to see",
+    "where": "The Himalayas",
+    "story": "The peaks here were so tall that their tips vanished into the clouds. Standing under mountains this mighty, you can't help wondering how small you really are."
+  },
+  "3": {
+    "title": "Straight from the stream",
+    "where": "On the trail",
+    "story": "A little mountain stream along the trail. I filled my bottle and drank straight from it: ice-cold, crystal clear, and honestly the best water I've ever had."
+  },
+  "4": {
+    "title": "The sunset hill",
+    "where": "Near campus",
+    "story": "Our local hill. Students from college climb it all the time to catch the sunset, or the sunrise after pulling an all-nighter. Tired eyes, golden sky, zero regrets."
+  },
+  "5": {
+    "title": "Diwali, lit by me",
+    "where": "Home",
+    "story": "Diwali lights I put up myself. It's my favourite time of the year: everything glows, and everything feels a little warmer."
+  },
+  "6": {
+    "title": "Solo in Bangalore",
+    "where": "Bangalore",
+    "story": "My first time travelling alone in a brand-new city. Nobody to lean on, so I figured out every metro line, every route and every meal by myself. Scary for a day, then completely freeing."
+  },
+  "7": {
+    "title": "Springspree night",
+    "where": "Springspree",
+    "story": "Our college music club on stage at Springspree. We practised for two whole months for this one night, and under those blue lights every late rehearsal was worth it."
+  },
+  "8": {
+    "title": "The accidental nap",
+    "where": "A mountaintop",
+    "story": "Sat down for a 'quick rest' on a mountaintop after a tiring trek... and woke up to this. Best accidental nap of my life."
+  },
+  "9": {
+    "title": "Drummer's-eye view",
+    "where": "On stage",
+    "story": "This is what a drummer sees: the band's backs, the lights, and the crowd beyond them. Best seat in the house, if you ask me."
+  },
+  "10": {
+    "title": "Goodbye, Bappa",
+    "where": "Ganpati visarjan",
+    "story": "Fireworks lighting up the sky for Ganpati Bappa's visarjan. Loud, beautiful, and always a little sad. See you next year, Bappa."
+  }
+}

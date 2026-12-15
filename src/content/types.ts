@@ -55,7 +55,13 @@ export type StoryCard =
       members: Collaborator[];
       setlist: string[];
     }
-  | { kind: "media"; clips: Clip[] };
+  | { kind: "media"; clips: Clip[] }
+  /** Internships: an employee ID badge on a lanyard */
+  | { kind: "badge"; company: string; program?: string; role?: string; dates: string; where?: string; photo: Photo; duration?: string }
+  /** Internships: a bulleted memo, e.g. "What I worked on" */
+  | { kind: "list"; title: string; items: string[]; chips?: string[] }
+  /** Clicks: one photo as a polaroid with the story behind it */
+  | { kind: "polaroid"; photo: Photo; title: string; story: string; n: number; tilt: number };
 
 export interface Milestone {
   id: string;
@@ -69,8 +75,9 @@ export interface Milestone {
   cards: StoryCard[];
 }
 
-/** Look of the scenic drive: "mountains" (Treks), "city" (Projects: neon sunset city), "hall" (Music: concert hall at night). */
-export type JourneyTheme = "mountains" | "city" | "hall";
+/** Look of the scenic drive: "mountains" (Treks), "city" (Projects: neon sunset city), "hall" (Music: concert hall at night),
+    "office" (Internships: business-park highway on a bright morning), "film" (Clicks: golden-hour photo walk on a film-strip road). */
+export type JourneyTheme = "mountains" | "city" | "hall" | "office" | "film";
 
 export interface JourneyContent {
   slug: string;

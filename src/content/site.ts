@@ -10,7 +10,7 @@
      Leave it as "" to keep the drawn cartoon scene.
 */
 
-export type SceneKind = "mountains" | "workshop" | "neon" | "music" | "city" | "paper";
+export type SceneKind = "mountains" | "workshop" | "neon" | "music" | "city" | "paper" | "camera";
 
 export interface World {
   id: string;
@@ -23,6 +23,8 @@ export interface World {
   image: string;
   /** true = padlock + "COMING SOON". false = START opens /world/<id>. */
   locked: boolean;
+  /** true = not shown anywhere on the site (the world's code and content stay put). */
+  hidden?: boolean;
 }
 
 export interface Vehicle {
@@ -44,8 +46,8 @@ export const player = {
   trophies: 20, // your age
 };
 
-/** The cards you swipe through. Order here = order on screen. */
-export const worlds: World[] = [
+/** The cards you swipe through. Order here = order on screen. Set hidden: true to take a world off the site. */
+const allWorlds: World[] = [
   {
     id: "treks",
     locked: false,
@@ -71,6 +73,7 @@ export const worlds: World[] = [
   {
     id: "music",
     locked: false,
+    hidden: true, // switched off for now; set to false to bring the Music world back
     title: "MUSIC",
     subtitle: "Live gigs, bands & jams",
     stat: "5 gigs",
@@ -81,27 +84,29 @@ export const worlds: World[] = [
   },
   {
     id: "internships",
-    locked: true,
+    locked: false,
     title: "INTERNSHIPS",
     subtitle: "Where I learned on the job",
-    stat: "3 offices",
+    stat: "2 programs",
     scene: "city",
     sky: ["#4aa3df", "#bfe6ff"],
     hill: "#6c7a89",
     image: "",
   },
   {
-    id: "blogs",
-    locked: true,
-    title: "BLOGS",
-    subtitle: "Thoughts, rants & notes",
-    stat: "15 posts",
-    scene: "paper",
-    sky: ["#ff7aa8", "#ffd6e5"],
-    hill: "#e04f7f",
+    id: "clicks",
+    locked: false,
+    title: "CLICKS",
+    subtitle: "Photos & the stories behind them",
+    stat: "10 clicks",
+    scene: "camera",
+    sky: ["#ff9a6b", "#ffe0b0"],
+    hill: "#d9774f",
     image: "",
   },
 ];
+
+export const worlds: World[] = allWorlds.filter((w) => !w.hidden);
 
 /** The ride in every scene. */
 export const vehicle: Vehicle = { id: "jeep", name: "RED JEEP", body: "#e3262b", trim: "#8f1216" };

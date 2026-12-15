@@ -20,6 +20,8 @@ import { backPalms, CityDefs, CitySun, NEON, Palm, Skyline, StreetLamp } from ".
 import {
   Arcade, Balconies, Clef, footlights, HALL, HallDefs, HallDome, HallSign, Instrument, instrumentSpots, STAFF_GAP, staffMarks,
 } from "./HallScene";
+import { backTrees, HighwaySign, LampPost, OFFICE, OfficeDefs, OfficeSky, OfficeTree, Towers } from "./OfficeScene";
+import { FILM, FilmSun, PolaroidLine, PolaroidSign, Tripod, Wildflowers } from "./FilmScene";
 
 interface Props {
   slug: string;
@@ -35,7 +37,12 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 export default function Journey({ slug, title, intro, milestones, theme = "mountains", clear }: Props) {
   const city = theme === "city";
   const hall = theme === "hall";
-  const road = useMemo(() => buildRoad(milestones, { bump: city ? 0.3 : hall ? 0.55 : 1 }), [milestones, city, hall]);
+  const office = theme === "office";
+  const film = theme === "film";
+  const road = useMemo(
+    () => buildRoad(milestones, { bump: city ? 0.3 : hall ? 0.55 : office ? 0.2 : film ? 0.6 : 1 }),
+    [milestones, city, hall, office, film],
+  );
   // hall theme: the staff road's notes, the instruments that step into the light, footlights
   const staff = useMemo(() => (hall ? staffMarks(road) : null), [hall, road]);
   const spots = useMemo(() => (hall ? instrumentSpots(road) : []), [hall, road]);
@@ -62,6 +69,10 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
   const farCity = useMemo(() => (city ? skyline(road.end * 0.15 + 3000, 5, 50, 165, 36, 80) : []), [city, road.end]);
   const midCity = useMemo(() => (city ? skyline(road.end * 0.4 + 3000, 13, 40, 120, 60, 120) : []), [city, road.end]);
   const midPalms = useMemo(() => backPalms(midCity, 292), [midCity]);
+  // office theme: far glass towers, nearer office blocks with trees
+  const farOffice = useMemo(() => (office ? skyline(road.end * 0.15 + 3000, 21, 70, 190, 40, 90) : []), [office, road.end]);
+  const midOffice = useMemo(() => (office ? skyline(road.end * 0.4 + 3000, 9, 40, 130, 70, 130) : []), [office, road.end]);
+  const midTrees = useMemo(() => backTrees(midOffice, 292, 2), [midOffice]);
 
   // grass colour along the road: green → snow on high ground → dusty tan after the pass
   const grassStops = useMemo(() => {
@@ -173,6 +184,7 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
       if (a !== lastActive) {
         if (a > lastActive && lastActive !== -2) {
           if (hall) sfx.strum(a);
+          else if (film) sfx.shutter();
           else sfx.ding();
         }
         lastActive = a;
@@ -207,7 +219,7 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
       clearTimeout(stopTimer);
       probe.remove();
     };
-  }, [road, milestones, spots, hall]);
+  }, [road, milestones, spots, hall, film]);
 
   // card entrance ("ka-chunk") the first time each card scrolls in
   useEffect(() => {
@@ -237,11 +249,20 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
             <CityDefs />
             <CitySun cx={view.w * 0.62} cy={view.h * 0.79 - 285 + 200} r={Math.min(150, view.w * 0.2)} />
           </>
+        ) : office ? (
+          <>
+            <OfficeDefs />
+            <OfficeSky cx={view.w * 0.8} cy={view.h * 0.16} r={Math.min(46, view.w * 0.08)} w={view.w} />
+          </>
+        ) : film ? (
+          <FilmSun cx={view.w * 0.66} cy={view.h * 0.78 - 285 + 170} r={Math.min(70, view.w * 0.11)} />
         ) : null}
       </svg>
       <svg ref={farRef} className="scene-layer" viewBox={vb} preserveAspectRatio="xMinYMin slice">
         {hall ? <Balconies w={road.end * 0.15 + 3000} base={335} />
           : city ? <Skyline buildings={farCity} base={272} fills={["#4a1d72", "#3d1866", "#55207a"]} windows="win-far" stroke={2} />
+          : office ? <Towers buildings={farOffice} base={272} fills={["#9fbad6", "#b2c9e0", "#8eaccc"]} windows="win-glass-far" stroke={2} far />
+          : film ? <path d={far.range} fill="#c27a8e" stroke="#111" strokeWidth={2.5} strokeLinejoin="round" />
           : (
             <>
               <path d={far.range} fill="#9fb4c8" stroke="#111" strokeWidth={2.5} strokeLinejoin="round" />
@@ -258,10 +279,22 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
                 trims={[NEON.pink, NEON.teal, NEON.orange]} />
             </>
           )
+          : office ? (
+            <>
+              {midTrees.map((t, i) => <OfficeTree key={i} {...t} dark="#3d7a5a" />)}
+              <Towers buildings={midOffice} base={292} fills={["#5b8fc7", "#4a78ab", "#6d9fd3"]} windows="win-glass" />
+            </>
+          )
+          : film ? (
+            <>
+              <path d={mid.range} fill="#8a4f66" stroke="#111" strokeWidth={2.5} strokeLinejoin="round" />
+              <PolaroidLine w={road.end * 0.4 + 3000} base={300} />
+            </>
+          )
           : <path d={mid.range} fill="#6f9a77" stroke="#111" strokeWidth={2.5} strokeLinejoin="round" />}
       </svg>
     </>
-  ), [vb, view.w, view.h, hall, city, road.end, far, mid, farCity, midCity, midPalms]);
+  ), [vb, view.w, view.h, hall, city, office, film, road.end, far, mid, farCity, midCity, midPalms, farOffice, midOffice, midTrees]);
 
   const groundArt = useMemo(() => (
     <>
@@ -329,6 +362,32 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
           <path d={road.surface} fill="none" stroke={NEON.pink} strokeWidth={3} transform="translate(0 24)" />
           <path d={road.surface} fill="none" stroke={NEON.yellow} strokeWidth={4} strokeDasharray="34 26" transform="translate(0 58)" />
         </>
+      ) : office ? (
+        <>
+          {road.pines.map((p, i) => i % 3 === 1
+            ? <LampPost key={i} x={p.x} y={p.y} s={0.9 + (p.s - 1) * 0.3} />
+            : <OfficeTree key={i} x={p.x} y={p.y} s={p.s * 0.85} />)}
+          <path d={road.groundPath} fill={OFFICE.asphalt} />
+          <path d={road.surface} fill="none" stroke={OFFICE.verge} strokeWidth={22} transform="translate(0 9)" />
+          <path d={road.surface} fill="none" stroke="#111" strokeWidth={3.5} />
+          <path d={road.surface} fill="none" stroke="#111" strokeWidth={3} transform="translate(0 20)" />
+          <path d={road.surface} fill="none" stroke="#c9d1d9" strokeWidth={5} transform="translate(0 24)" />
+          <path d={road.surface} fill="none" stroke="#fff" strokeWidth={4} strokeDasharray="40 30" transform="translate(0 56)" />
+          <path d={road.surface} fill="none" stroke={OFFICE.lane} strokeWidth={4} transform="translate(0 92)" />
+        </>
+      ) : film ? (
+        <>
+          {road.pines.map((p, i) => i % 5 === 2
+            ? <Tripod key={i} x={p.x} y={p.y} s={0.85 + (p.s - 1) * 0.3} />
+            : <Wildflowers key={i} x={p.x} y={p.y} s={p.s} k={i} />)}
+          <path d={road.groundPath} fill={FILM.base} />
+          <path d={road.surface} fill="none" stroke={FILM.strip} strokeWidth={60} transform="translate(0 30)" />
+          <path d={road.surface} fill="none" stroke={FILM.hole} strokeWidth={7} strokeDasharray="9 13" transform="translate(0 9)" />
+          <path d={road.surface} fill="none" stroke={FILM.hole} strokeWidth={7} strokeDasharray="9 13" transform="translate(0 51)" />
+          <path d={road.surface} fill="none" stroke={FILM.amber} strokeWidth={22} strokeDasharray="150 6" opacity={0.28} transform="translate(0 30)" />
+          <path d={road.surface} fill="none" stroke="#111" strokeWidth={3.5} />
+          <path d={road.surface} fill="none" stroke={FILM.amber} strokeWidth={2} strokeDasharray="3 10" opacity={0.7} transform="translate(0 66)" />
+        </>
       ) : (
         <>
           {road.pines.map((p, i) => <Pine key={i} {...p} />)}
@@ -343,7 +402,7 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
         </>
       )}
     </>
-  ), [road, grassStops, hall, city, staff, spots, lights]);
+  ), [road, grassStops, hall, city, office, film, staff, spots, lights]);
 
   const realStops = milestones.filter((m) => !m.finish).length;
   // checkpoint ticks on the progress bar, at the same road fractions the meter fills by
@@ -355,10 +414,10 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
   const nextWorld = worlds[(worldIdx + 1) % worlds.length];
 
   return (
-    <div className={`journey ${city ? "theme-city" : ""} ${hall ? "theme-hall" : ""}`}>
+    <div className={`journey ${city ? "theme-city" : ""} ${hall ? "theme-hall" : ""} ${office ? "theme-office" : ""} ${film ? "theme-film" : ""}`}>
       {/* ---------- back: landscape, fixed behind the whole page ---------- */}
       <div className="fixed inset-x-0 top-0 z-0 h-lvh overflow-hidden" aria-hidden>
-        <div className={`absolute inset-0 ${city ? "city-sky" : hall ? "hall-sky" : "bg-gradient-to-b from-[#6ec6ff] to-[#d7f0ff]"}`}>
+        <div className={`absolute inset-0 ${city ? "city-sky" : hall ? "hall-sky" : office ? "office-sky" : film ? "film-sky" : "bg-gradient-to-b from-[#6ec6ff] to-[#d7f0ff]"}`}>
           {hall && <><div className="spot spot-l" /><div className="spot spot-r" /></>}
         </div>
         <div className="sky-photos" aria-hidden>
@@ -382,7 +441,7 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
         <svg ref={worldRef} className="scene-layer" viewBox={`0 0 ${view.w} ${view.h}`} preserveAspectRatio="xMinYMin slice">
           {groundArt}
           {milestones.map((m, i) => (
-            <Signpost key={m.id} x={road.xs[i]} y={round1(road.groundY(road.xs[i]))} m={m} on={i <= active} look={city ? "neon" : hall ? "hall" : "wood"} />
+            <Signpost key={m.id} x={road.xs[i]} y={round1(road.groundY(road.xs[i]))} m={m} on={i <= active} look={city ? "neon" : hall ? "hall" : office ? "highway" : film ? "polaroid" : "wood"} />
           ))}
           <g ref={jeepRef}>
             <g transform="scale(.9)">
@@ -432,8 +491,8 @@ export default function Journey({ slug, title, intro, milestones, theme = "mount
                   <span className="sr-only">{m.finish ? "Finish" : `Checkpoint ${i + 1}`}: </span>
                   <h2 className="font-game outline-text text-white text-[clamp(28px,6vw,42px)] leading-[0.95]">{m.sign.what}</h2>
                   <p className="cp-meta">
-                    <span><span className="cp-meta-k">WHEN</span>{m.sign.when}</span>
-                    <span><span className="cp-meta-k">WHERE</span>{m.sign.where}</span>
+                    {m.sign.when && <span><span className="cp-meta-k">WHEN</span>{m.sign.when}</span>}
+                    {m.sign.where && <span><span className="cp-meta-k">WHERE</span>{m.sign.where}</span>}
                   </p>
                 </div>
               </header>
@@ -483,15 +542,42 @@ function Pine({ x, y, s, snow }: { x: number; y: number; s: number; snow: boolea
   );
 }
 
-function Signpost({ x, y, m, on, look = "wood" }: { x: number; y: number; m: Milestone; on: boolean; look?: "wood" | "neon" | "hall" }) {
+function Signpost({ x, y, m, on, look = "wood" }: { x: number; y: number; m: Milestone; on: boolean; look?: "wood" | "neon" | "hall" | "highway" | "polaroid" }) {
   const w = 176, h = 82;
   const neon = look === "neon";
+  if (look === "polaroid") {
+    const pw = 150;
+    return (
+      <g transform={`translate(${x + 70} ${y + 4})`}>
+        <g className={`signpost ${on ? "is-on" : ""}`}>
+          <rect x={-3} y={-92} width={6} height={96} fill="#7a4a22" stroke="#111" strokeWidth={2} />
+          {m.finish ? (
+            <g transform="translate(-36 -150)">
+              <rect width={72} height={58} rx={10} fill="#2b2b2b" stroke="#111" strokeWidth={3} />
+              <circle cx={36} cy={31} r={17} fill="#3d5a80" stroke="#111" strokeWidth={3} />
+              <circle cx={31} cy={26} r={5} fill="#cfe3ff" />
+              <rect x={8} y={-8} width={18} height={10} rx={2} fill="#2b2b2b" stroke="#111" strokeWidth={2} />
+            </g>
+          ) : (
+            <g transform={`translate(${-pw / 2} ${-92 - 150 + 6})`}>
+              <PolaroidSign src={m.skyPhoto?.src} what={m.sign.what} where={m.sign.where} when={m.sign.when} w={pw} on={on} />
+            </g>
+          )}
+        </g>
+      </g>
+    );
+  }
   return (
     <g transform={`translate(${x + 70} ${y + 4})`}>
       <g className={`signpost ${on ? "is-on" : ""}`}>
         {look === "hall"
           ? <rect x={-2.5} y={-112} width={5} height={110} fill={HALL.line} stroke={HALL.ink} strokeWidth={1} />
-          : <rect x={-6} y={-112} width={12} height={116} fill={neon ? "#3b2d5c" : "#7a4a22"} stroke="#111" strokeWidth={2.5} />}
+          : look === "highway"
+            ? <>
+                <rect x={-w / 2 + 22} y={-112} width={8} height={116} fill="#9aa5b1" stroke="#111" strokeWidth={2.5} />
+                <rect x={w / 2 - 30} y={-112} width={8} height={116} fill="#9aa5b1" stroke="#111" strokeWidth={2.5} />
+              </>
+            : <rect x={-6} y={-112} width={12} height={116} fill={neon ? "#3b2d5c" : "#7a4a22"} stroke="#111" strokeWidth={2.5} />}
         {m.finish && (
           <g transform="translate(110 0)">
             <rect x={-4} y={-170} width={8} height={174} fill="#e6e6e6" stroke="#111" strokeWidth={2.5} />
@@ -503,7 +589,11 @@ function Signpost({ x, y, m, on, look = "wood" }: { x: number; y: number; m: Mil
             </g>
           </g>
         )}
-        {look === "hall" ? (
+        {look === "highway" ? (
+          <g transform={`translate(${-w / 2} ${-112 - h + 30})`}>
+            <HighwaySign what={m.sign.what} when={m.sign.when} where={m.sign.where} w={w} h={h} on={on} fit={fit} />
+          </g>
+        ) : look === "hall" ? (
           <g transform={`translate(${-w / 2} ${-112 - h + 30})`}>
             <HallSign what={m.sign.what} when={m.sign.when} where={m.sign.where} w={w} h={h} on={on} fit={fit} />
           </g>

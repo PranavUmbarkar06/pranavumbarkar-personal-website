@@ -1,5 +1,6 @@
 /* The comic-book cards in the story feed. One component per card kind. */
 import type { Collaborator, JourneyTheme, StoryCard } from "@/content/types";
+import { player } from "@/content/site";
 import { PhotoArt } from "./PhotoArt";
 import { WinCard } from "./WinCards";
 
@@ -56,6 +57,35 @@ export function Card({ card, theme }: { card: StoryCard; theme?: JourneyTheme })
     case "gig":
     case "media":
       return <WinCard card={card} />;
+    case "badge":
+      return <BadgeCard card={card} />;
+    case "list":
+      return (
+        <div className="comic memo-card">
+          <h3 className="font-game mb-2 text-2xl text-[#1d3b5c]">{card.title}</h3>
+          {card.items.length > 0 && (
+            <ul className="memo-list">
+              {card.items.map((it, i) => <li key={i}>{it}</li>)}
+            </ul>
+          )}
+          {card.chips && card.chips.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">{card.chips.map((t) => <span key={t} className="tech-chip">{t}</span>)}</div>
+          )}
+        </div>
+      );
+    case "polaroid":
+      return (
+        <figure className="polaroid" style={{ transform: `rotate(${card.tilt}deg)` }}>
+          <span className="polaroid-tape" aria-hidden />
+          <div className="polaroid-photo relative aspect-[4/5] overflow-hidden">
+            <PhotoArt photo={card.photo} sizes="(max-width: 700px) 92vw, 600px" />
+            <span className="polaroid-no" aria-hidden>{String(card.n).padStart(2, "0")}</span>
+          </div>
+          <figcaption>
+            {card.story && <p className="polaroid-story">{card.story}</p>}
+          </figcaption>
+        </figure>
+      );
     case "quote":
       return (
         <blockquote className="comic comic-speech">
@@ -106,6 +136,37 @@ function ProjectCard({ card }: { card: Extract<StoryCard, { kind: "project" }> }
         )}
       </div>
     </article>
+  );
+}
+
+/** Internships: the employee ID badge, clipped to a lanyard. */
+function BadgeCard({ card }: { card: Extract<StoryCard, { kind: "badge" }> }) {
+  return (
+    <div className="badge-wrap">
+      <span className="badge-strap" aria-hidden />
+      <span className="badge-clip" aria-hidden />
+      <article className="id-badge">
+        <header className="id-badge-head">
+          <span className="font-game text-[clamp(22px,4.6vw,30px)] leading-none">{card.company}</span>
+          {card.program && <span className="id-badge-program">{card.program}</span>}
+        </header>
+        <div className="id-badge-body">
+          <div className="id-badge-photo relative overflow-hidden">
+            <PhotoArt photo={card.photo} sizes="(max-width: 700px) 40vw, 240px" />
+          </div>
+          <dl className="id-badge-fields">
+            <dt>NAME</dt><dd>{player.name}</dd>
+            {card.role && (<><dt>ROLE</dt><dd>{card.role}</dd></>)}
+            <dt>VALID</dt><dd>{card.dates}</dd>
+            {card.where && (<><dt>SITE</dt><dd>{card.where}</dd></>)}
+          </dl>
+        </div>
+        <footer className="id-badge-foot">
+          <span className="id-barcode" aria-hidden />
+          {card.duration && <span className="id-badge-dur">{card.duration}</span>}
+        </footer>
+      </article>
+    </div>
   );
 }
 

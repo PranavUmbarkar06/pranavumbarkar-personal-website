@@ -1,0 +1,22 @@
+{
+  "company": "Maruti Suzuki",
+  "program": "Maruti Suzuki India Limited",
+  "role": "Intern",
+  "when": "2025-05",
+  "end": "2025-06",
+  "where": "Gurugram",
+  "highlight": "371 copycat domains, caught.",
+  "brief": "A summer on brand protection: hunting down websites pretending to be Maruti Suzuki before they could fool anyone.",
+  "work": [
+    "Built a brand-protection data pipeline over 10,000+ ICANN domains",
+    "Pulled features from SSL metadata, domain registration age and scraped page content",
+    "Wrote a custom Logistic Regression + FuzzyWuzzy risk-scoring model for messy, unstructured data",
+    "Flagged 371 highly suspicious impersonating domains for the threat-analysis team"
+  ],
+  "stack": ["Python", "Logistic Regression", "FuzzyWuzzy", "Web scraping", "SSL / WHOIS data"],
+  "stats": [
+    { "label": "Domains scanned", "value": "10,000+" },
+    { "label": "Fakes flagged", "value": "371" }
+  ],
+  "captions": ["Day one at the office", "Lift selfie, obviously"]
+}

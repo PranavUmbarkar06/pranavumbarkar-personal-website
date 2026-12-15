@@ -770,3 +770,114 @@ body {
 @keyframes moon-rise { from { transform: translateY(70px); opacity: 0; } }
 @keyframes stars-in { from { opacity: 0; } }
 @keyframes panel-up { from { translate: 0 56px; rotate: var(--tilt); scale: 0.94; } to { translate: 0 0; rotate: 0deg; scale: 1; } }
+
+@layer components {
+  /* ---------- journey: "office" theme (Internships world, business-park morning commute) ---------- */
+  .theme-office { --mist: 230, 240, 255; --mote: 255, 255, 255; --glow: 255, 244, 200; --haze-a: 0.3; --mist-a: 0.3; }
+  .theme-office { --corp: #1f5fa8; --corp-dark: #123a6b; --hw: #0f7a43; --lane: #ffd23f; background: #3f444c; }
+  .office-sky { background: linear-gradient(to bottom, #3f8fd6 0%, #74b6ea 38%, #bfe2fb 72%, #fff1d6 100%); }
+  .theme-office .sky-photo.is-on { opacity: 0.62; }
+  .theme-office .hud-scrim { --scrim: #123a6b; }
+  .theme-office { --plate: #1f5fa8; --plate-hi: #3d7fc9; --plate-lo: #133f73; }
+  .hw-exit { font-family: var(--font-game); font-size: 13px; fill: #111; letter-spacing: 0.06em; }
+  .hw-what { font-family: var(--font-game); font-size: 19px; fill: #fff; letter-spacing: 0.01em; }
+  .hw-text { font-family: var(--font-game); font-size: 14px; fill: #fff; }
+
+  .theme-office .comic { background: #fff; box-shadow: 7px 7px 0 var(--corp), 7px 7px 0 4px var(--color-ink), var(--float);
+    background-image: linear-gradient(#e7f0fa 1.5px, transparent 1.5px); background-size: 100% 28px; background-position: 0 12px; }
+  .theme-office .comic-intro { background-color: #eef6ff; }
+  .theme-office .comic-clear { background-color: #e9fbe9; }
+  .theme-office .journey-title { color: var(--corp) !important; -webkit-text-stroke: 2px var(--color-ink); paint-order: stroke fill; }
+  .theme-office .clear-title { color: var(--hw) !important; }
+  .theme-office .scroll-hint { color: var(--hw) !important; }
+  .theme-office .comic-shout { background: var(--lane); color: #111; rotate: -1deg; }
+  .theme-office .comic-thought { background: #f3f8ff; }
+  .theme-office .stat-tile { background: #eef6ff; box-shadow: 4px 4px 0 var(--corp); }
+  .theme-office .stat-tile > div:first-child { color: var(--corp-dark); }
+  .theme-office .caption-strip { background: var(--lane); }
+  .theme-office .meter > span { background: linear-gradient(90deg, #8fd16a, var(--hw)); }
+  .theme-office .stage-item.is-current { background: rgba(63, 143, 214, 0.35); }
+  .theme-office .cp-badge.is-hit { background: radial-gradient(circle at 35% 30%, #b8f0c9, #1fa35a 50%, var(--hw)); }
+  .theme-office .cp-meta > span { background: rgba(18, 58, 107, 0.78); }
+  .theme-office .cp-meta-k { color: var(--lane); }
+  .theme-office .tech-chip { background: #dcecff; }
+  .theme-office .tech-chip:nth-child(3n + 2) { background: #fff3b8; }
+  .theme-office .tech-chip:nth-child(3n) { background: #d9f6df; }
+
+  .memo-list { display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.35; }
+  .memo-list li { position: relative; padding-left: 28px; }
+  .memo-list li::before {
+    content: ""; position: absolute; left: 2px; top: 3px; width: 16px; height: 16px; border: 2.5px solid var(--color-ink); border-radius: 4px;
+    background: #8fd16a; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+  }
+  .memo-list li::after {
+    content: ""; position: absolute; left: 7px; top: 6px; width: 6px; height: 10px; border: solid #fff; border-width: 0 3px 3px 0; rotate: 45deg;
+  }
+
+  /* the employee ID badge, hanging from a lanyard */
+  .badge-wrap { position: relative; padding-top: 46px; display: flex; flex-direction: column; align-items: center; }
+  .badge-strap { position: absolute; top: -18px; left: 50%; width: 30px; height: 56px; translate: -50% 0;
+    background: repeating-linear-gradient(-45deg, var(--corp) 0 8px, #3d7fc9 8px 16px); border: 3px solid var(--color-ink); border-top: 0; }
+  .badge-clip { position: absolute; top: 30px; left: 50%; width: 22px; height: 24px; translate: -50% 0; z-index: 1;
+    background: linear-gradient(#e4e9ef, #9aa5b1); border: 3px solid var(--color-ink); border-radius: 5px 5px 8px 8px; }
+  .id-badge {
+    width: min(100%, 460px); background: #fff; border: 4px solid var(--color-ink); border-radius: 16px; overflow: hidden;
+    box-shadow: 7px 7px 0 var(--color-ink), var(--float);
+  }
+  .id-badge-head { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 22px 14px 10px; color: #fff; text-align: center;
+    background: linear-gradient(135deg, var(--corp) 0%, var(--corp-dark) 100%); border-bottom: 4px solid var(--color-ink); position: relative; }
+  .id-badge-head::before { content: ""; position: absolute; top: 8px; left: 50%; width: 44px; height: 8px; translate: -50% 0; border-radius: 99px;
+    background: #fff; border: 2.5px solid var(--color-ink); }
+  .id-badge-program { font-weight: 700; font-size: 14px; letter-spacing: 0.04em; opacity: 0.9; }
+  .id-badge-body { display: grid; grid-template-columns: 38% 1fr; gap: 14px; padding: 14px; align-items: start; }
+  .id-badge-photo { aspect-ratio: 3 / 4; border: 3px solid var(--color-ink); border-radius: 8px; background: #dfe7ee; }
+  .id-badge-fields { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: baseline; font-size: 16px; font-weight: 700; }
+  .id-badge-fields dt { font-family: var(--font-game); font-size: 12px; letter-spacing: 0.08em; color: var(--corp); }
+  .id-badge-fields dd { min-width: 0; line-height: 1.2; }
+  .id-badge-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px 12px; border-top: 2px dashed #c9d1d9; }
+  .id-barcode { flex: 1; max-width: 190px; height: 30px;
+    background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 4px, #111 4px 7px, transparent 7px 9px, #111 9px 10px, transparent 10px 13px); }
+  .id-badge-dur { font-family: var(--font-game); font-size: 15px; color: #111; background: var(--lane); border: 2.5px solid var(--color-ink); border-radius: 8px; padding: 1px 10px; }
+
+  /* ---------- journey: "film" theme (Clicks world, golden-hour photo walk) ---------- */
+  .theme-film { --mist: 255, 200, 170; --mote: 255, 236, 200; --glow: 255, 200, 140; --haze-a: 0.42; --mist-a: 0.32; }
+  .theme-film { --amber: #f0a040; --rose: #c86b8a; --plum: #4a2a4f; --paper: #fffaf0; background: #2a211d; }
+  .film-sky { background: linear-gradient(to bottom, #3e3272 0%, #7d4a86 24%, #c86b8a 46%, #f08f6e 64%, #ffbf7a 82%, #ffe2a8 100%); }
+  .theme-film .sky-photo.is-on { opacity: 0.7; }
+  .theme-film .sky-photo { filter: sepia(0.25) saturate(1.1); }
+  .theme-film .hud-scrim { --scrim: #2a1a33; }
+  .theme-film { --plate: #5a3550; --plate-hi: #7f5272; --plate-lo: #3a2034; }
+  .pol-what { font-family: var(--font-hand), "Comic Sans MS", cursive; font-weight: 700; font-size: 21px; fill: #2a211d; }
+  .pol-sub { font-family: var(--font-hand), "Comic Sans MS", cursive; font-weight: 500; font-size: 15px; fill: #8a5a4a; }
+  .polaroid-sign { transition: transform 0.45s cubic-bezier(0.2, 1.8, 0.4, 1); }
+
+  .theme-film .comic { background: var(--paper); box-shadow: 7px 7px 0 var(--rose), 7px 7px 0 4px var(--color-ink), var(--float); }
+  .theme-film .comic-intro { background: linear-gradient(160deg, #fff6e6, #ffe6dc); }
+  .theme-film .comic-clear { background: linear-gradient(160deg, #fff6e6, #f3e6ff); }
+  .theme-film .journey-title { color: var(--amber) !important; -webkit-text-stroke: 2px var(--color-ink); paint-order: stroke fill; }
+  .theme-film .clear-title { color: var(--rose) !important; -webkit-text-stroke: 2px var(--color-ink); paint-order: stroke fill; }
+  .theme-film .scroll-hint { color: var(--rose) !important; }
+  .theme-film .comic-shout { background: linear-gradient(100deg, var(--amber), var(--rose)); color: #fff; text-shadow: 2px 2px 0 var(--color-ink), -1px -1px 0 var(--color-ink), 1px -1px 0 var(--color-ink), -1px 1px 0 var(--color-ink); }
+  .theme-film .meter > span { background: linear-gradient(90deg, var(--amber), var(--rose)); }
+  .theme-film .stage-item.is-current { background: rgba(240, 160, 64, 0.3); }
+  .theme-film .cp-badge.is-hit { background: radial-gradient(circle at 35% 30%, #fff0c2, var(--amber) 50%, #c0602a); }
+  .theme-film .cp-meta > span { background: rgba(42, 26, 51, 0.72); }
+  .theme-film .cp-meta-k { color: #ffd59a; }
+
+  .polaroid {
+    position: relative; background: var(--paper); border: 4px solid var(--color-ink); padding: 14px 14px 18px; margin: 6px 4px;
+    box-shadow: 7px 7px 0 var(--color-ink), var(--float);
+  }
+  .polaroid-photo { border: 3px solid var(--color-ink); background: #e9d9c0; }
+  .polaroid-photo img { filter: saturate(1.06) contrast(1.03); }
+  .polaroid-tape { position: absolute; top: -16px; left: 50%; width: 110px; height: 30px; translate: -50% 0; rotate: -3deg; z-index: 1;
+    background: rgba(243, 217, 139, 0.82); border: 1.5px solid rgba(0, 0, 0, 0.25); }
+  .polaroid-no { position: absolute; right: 10px; bottom: 8px; font-family: var(--font-game); font-size: 15px; color: #ffb35c;
+    text-shadow: 0 0 4px rgba(255, 120, 40, 0.8); letter-spacing: 0.08em; }
+  .polaroid figcaption { padding: 12px 6px 0; }
+  .polaroid-title { font-family: var(--font-hand), "Comic Sans MS", cursive; font-weight: 700; font-size: clamp(28px, 6vw, 36px); line-height: 1; color: #2a211d; }
+  .polaroid-story { margin-top: 8px; font-size: 18px; line-height: 1.45; color: #2b2420; }
+}
+
+/* outside the layers so it beats the font-game utility, like the hall headings above */
+.theme-film .feed h2.font-game { font-family: var(--font-hand), var(--font-game); font-weight: 700; font-size: clamp(38px, 8vw, 56px); letter-spacing: 0.01em; }

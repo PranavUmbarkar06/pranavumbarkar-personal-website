@@ -209,6 +209,34 @@ function Decor({ scene }: { scene: SceneKind }) {
         </g>
       );
     }
+    case "camera":
+      // a big friendly camera with a flash burst, and two polaroids drying on a string
+      return (
+        <g stroke={INK} strokeWidth={2.5} strokeLinejoin="round">
+          <path d="M20 40 Q80 62 140 38" fill="none" strokeWidth={1.5} />
+          <g transform="translate(58 50) rotate(-7)">
+            <rect x={-20} y={0} width={40} height={46} fill="#fffaf0" />
+            <rect x={-15} y={5} width={30} height={28} fill="#7fb6d9" strokeWidth={1.5} />
+            <path d="M-15 33 L-4 20 L4 27 L9 22 L15 33Z" fill="#4f8a4a" strokeWidth={1.5} />
+          </g>
+          <g transform="translate(108 46) rotate(6)">
+            <rect x={-20} y={0} width={40} height={46} fill="#fffaf0" />
+            <rect x={-15} y={5} width={30} height={28} fill="#f2a65a" strokeWidth={1.5} />
+            <circle cx={6} cy={14} r={5} fill="#fff0c2" strokeWidth={1.5} />
+          </g>
+          <g transform="translate(222 96) rotate(-6)">
+            <path d="M-6 -60 L0 -76 L6 -60 M30 -54 L44 -66 M-30 -54 L-44 -66" fill="none" stroke="#fff6b0" strokeWidth={4} strokeLinecap="round" />
+            <rect x={-56} y={-40} width={112} height={74} rx={12} fill="#2b2b2b" />
+            <rect x={-38} y={-52} width={30} height={14} rx={4} fill="#2b2b2b" />
+            <rect x={22} y={-34} width={22} height={12} rx={3} fill="#fff6b0" />
+            <rect x={-56} y={-14} width={112} height={12} fill="#c86b8a" />
+            <circle cx={0} cy={-2} r={27} fill="#3d5a80" strokeWidth={3} />
+            <circle cx={0} cy={-2} r={16} fill="#1d2f4a" />
+            <circle cx={-6} cy={-8} r={6} fill="#cfe3ff" stroke="none" />
+            <circle cx={42} cy={-46} r={5} fill="#e3262b" />
+          </g>
+        </g>
+      );
     case "paper":
       return (
         <g>

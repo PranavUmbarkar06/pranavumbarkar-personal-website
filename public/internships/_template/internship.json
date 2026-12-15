@@ -1,0 +1,18 @@
+{
+  "company": "Company name",
+  "program": "Internship / bootcamp name (optional, shown under the company)",
+  "role": "Intern",
+  "when": "2025-05",
+  "end": "2025-06",
+  "where": "City, or Remote",
+  "highlight": "One punchy line, shown big",
+  "brief": "One or two sentences: what the team does and what you were there for.",
+  "work": [
+    "What you built or did, one bullet per line",
+    "Numbers are great: 10,000+ rows, 3x faster..."
+  ],
+  "stack": ["Python", "SQL"],
+  "learned": "Optional: one thought you took away from it.",
+  "stats": [{ "label": "Domains scanned", "value": "10,000+" }],
+  "captions": ["Caption for photo 1", "Caption for photo 2"]
+}

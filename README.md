@@ -148,6 +148,28 @@ public/music/
 - The 5 folders there now are made-up examples (the two .wav files are placeholder
   tunes). Replace or delete them, and update the "5 gigs" `stat` for Music in `src/content/site.ts`.
 
+## Adding an internship
+
+1. Copy `public/internships/_template` to a new folder, e.g. `public/internships/google/`
+   (the folder name becomes the link: `/world/internships#google`).
+2. Edit `internship.json`. Only `company` and `when` ("2025-06") are required; `end` can be a date or "ongoing".
+   `work` is the bullet list, `stack` the chips, `stats` up to two extra stat tiles, `captions` one per photo.
+3. Drop photos in as `1.jpg`, `2.jpg`, ... Photo 1 goes on the ID badge and fades into the sky.
+
+Checkpoints are sorted oldest first. Update the `stat` for internships in `src/content/site.ts` if the count changes.
+
+## Adding a click (Clicks world)
+
+1. Drop the photo into `public/clicks/` with the next number, e.g. `11.jpeg`.
+2. Add an `"11"` entry to `public/clicks/clicks.json` with a `story` (and optionally `title`, `where`, `when` as "2025-10").
+
+Clicks show in number order. Update the `stat` for clicks in `src/content/site.ts` if the count changes.
+
+## Hiding a world
+
+Set `hidden: true` on it in `src/content/site.ts` (the Music world is hidden this way right now). It disappears from
+the stage select, the STAGES menu and its URL; its code and content stay put.
+
 ## Other settings
 
 | What | File |

@@ -1,0 +1,20 @@
+{
+  "company": "ServiceNow",
+  "program": "AI.Accelerate Bootcamp",
+  "role": "Participant",
+  "when": "2026-06",
+  "end": "2026-08",
+  "where": "Remote",
+  "highlight": "Built an AI agent that handles leave requests.",
+  "brief": "Three months in ServiceNow's AI.Accelerate bootcamp, ending in a capstone: an LLM-based PTO agent.",
+  "work": [
+    "Built an LLM-based PTO agent that processes employee leave requests and checks them against company leave policy",
+    "Designed the agent's modular workflow and system architecture",
+    "Split it into request intake, policy evaluation and decision logic so it plugs into enterprise systems"
+  ],
+  "stack": ["LLMs", "AI agents", "System design", "Enterprise workflows"],
+  "stats": [
+    { "label": "Capstone", "value": "PTO agent" }
+  ],
+  "captions": ["The whole cohort", "Discover ServiceNow", "Session in progress", "The crew", "Spotted in the parking lot"]
+}

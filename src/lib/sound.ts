@@ -132,6 +132,8 @@ export const sfx = {
     if (ctx && engineGain) engineGain.gain.setTargetAtTime(0.18, ctx.currentTime, 0.1);
   },
   click() { tone(880, 0, 0.05, "square", undefined, 0.4); },
+  /** camera shutter: a quick high click then a low clack (Clicks world checkpoints) */
+  shutter() { tone(2400, 0, 0.03, "square", 1200, 0.35); tone(320, 0.06, 0.06, "square", 160, 0.45); },
   setMuted(m: boolean) {
     muted = m;
     if (master && ctx) master.gain.setTargetAtTime(m ? 0 : sound.volume, ctx.currentTime, 0.05);

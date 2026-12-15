@@ -17,7 +17,7 @@ const comic = Comic_Neue({
 
 export const metadata: Metadata = {
   title: "Pranav · Stage Select",
-  description: "Pick a world: treks, projects, music, internships and blogs.",
+  description: "Pick a world: treks, projects, internships and clicks.",
 };
 
 export const viewport: Viewport = {
