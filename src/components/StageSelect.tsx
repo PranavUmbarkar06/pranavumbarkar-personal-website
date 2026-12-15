@@ -7,6 +7,7 @@ import { links, player, vehicle, worlds } from "@/content/site";
 import { sfx } from "@/lib/sound";
 import { BriefcaseIcon, HostFigure, LockIcon, Scene, SpotifyIcon, TrophyIcon } from "./art";
 import { MuteButton, useSound } from "./hud";
+import "./paddock.css";
 
 const n = worlds.length;
 /** the card the carousel opens on */
@@ -176,7 +177,12 @@ export default function StageSelect() {
 
       {/* ---------- stage select ---------- */}
       <main className="relative z-[2] flex h-full flex-col items-center justify-center pt-10 pb-[150px] sm:pb-[130px] short:pb-[100px]">
-        <h1 className="outline-text mb-4 text-[clamp(36px,5.5vw,64px)] leading-none tracking-wide">{world.title}</h1>
+        <h1 className="paddock-title" aria-label={player.siteTitle}>
+          <span className="paddock-flag" aria-hidden />
+          <span className="paddock-text">{player.siteTitle}</span>
+          <span className="paddock-flag is-right" aria-hidden />
+        </h1>
+        <h2 className="outline-text mb-4 text-[clamp(36px,5.5vw,64px)] leading-none tracking-wide">{world.title}</h2>
 
         <div
           className={`relative h-[clamp(190px,38vw,340px)] w-full touch-pan-y outline-none ${drag !== null ? "cursor-grabbing" : "cursor-grab"}`}

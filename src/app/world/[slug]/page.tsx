@@ -19,7 +19,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/world/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const w = worlds.find((x) => x.id === slug);
-  return { title: w ? `${w.title} · ${player.name}` : player.name, description: w?.subtitle };
+  // the root layout's title template adds " · 🏁 Pranav's Paddock"
+  return { title: w ? w.title.charAt(0) + w.title.slice(1).toLowerCase() : player.name, description: w?.subtitle };
 }
 
 export default function WorldPage({ params }: PageProps<"/world/[slug]">) {

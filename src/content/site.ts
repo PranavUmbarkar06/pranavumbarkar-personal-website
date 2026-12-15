@@ -36,6 +36,8 @@ export interface Vehicle {
 
 export const player = {
   name: "PRANAV",
+  /** Big heading on the stage select and the browser tab name. */
+  siteTitle: "Pranav's Paddock",
   /** Your face for the driver's seat (square-ish photo). "" = cartoon face. */
   driverPhoto: "",
   /** Cutout photo in the bottom-left corner (transparent PNG is ideal). "" = cartoon. */
