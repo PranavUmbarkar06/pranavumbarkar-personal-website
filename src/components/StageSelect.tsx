@@ -7,7 +7,9 @@ import { links, player, vehicle, worlds } from "@/content/site";
 import { sfx } from "@/lib/sound";
 import { BriefcaseIcon, HostFigure, LockIcon, Scene, SpotifyIcon, TrophyIcon } from "./art";
 import { MuteButton, useSound } from "./hud";
+import NightSky from "./NightSky";
 import "./paddock.css";
+import "./night-sky.css";
 
 const n = worlds.length;
 /** the card the carousel opens on */
@@ -142,14 +144,11 @@ export default function StageSelect() {
   return (
     <div className="relative h-dvh overflow-hidden select-none">
       {/* ---------- background ---------- */}
-      <div className="stage-bg fixed inset-0 -z-0 overflow-hidden" aria-hidden>
-        <div className="stage-halo" />
-        <div className="spot spot-l" />
-        <div className="spot spot-r" />
-        <div className="atmo-motes" />
+      <div className="stage-bg is-night fixed inset-0 -z-0 overflow-hidden" aria-hidden>
+        <NightSky />
         <svg className="absolute bottom-0 left-0 h-[38vh] w-full" viewBox="0 0 1200 300" preserveAspectRatio="none">
-          <path d="M0 180 Q150 90 300 160 T600 140 T900 170 T1200 120 V300 H0Z" fill="#1d2733" />
-          <path d="M0 230 Q200 170 400 220 T800 210 T1200 200 V300 H0Z" fill="#141b24" />
+          <path d="M0 180 Q150 90 300 160 T600 140 T900 170 T1200 120 V300 H0Z" fill="#141d38" />
+          <path d="M0 230 Q200 170 400 220 T800 210 T1200 200 V300 H0Z" fill="#0b1124" />
         </svg>
         <div className="atmo-mist" />
       </div>

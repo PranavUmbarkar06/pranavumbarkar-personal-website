@@ -177,6 +177,7 @@ the stage select, the STAGES menu and its URL; its code and content stay put.
 | Counters, trophy (age), greeting, your face + corner photo | `src/content/site.ts` → `player` |
 | World cards, which are locked | `src/content/site.ts` → `worlds` |
 | Spotify playlist link | `src/content/site.ts` → `links.spotify` |
+| Birthday night sky: date, time, city, direction | `src/content/site.ts` → `birthSky` |
 | Sound volume | `src/content/site.ts` → `sound` |
 | Portfolio page (/recruiters): everything | `src/content/portfolio.json` (see below) |
 | The finish-flag card at the end of Treks | `src/content/worlds/treks.ts` → `FINISH` |
@@ -186,6 +187,7 @@ Your face / corner photo go in `public/photos/` (e.g. `"/photos/face.png"`).
 ## Where things are
 
 - `src/app/page.tsx` – stage select (landing)
+- `src/components/NightSky.tsx` + `src/lib/sky.ts` – the real night sky behind the stage select, with constellations that light up under the cursor and random shooting stars. Star data: `src/content/sky/stars.json`, taken from d3-celestial (its licence sits next to it)
 - `src/app/recruiters/page.tsx` – portfolio page for recruiters (reads `portfolio.json`)
 - `src/app/recruiters/projects/page.tsx`, `src/app/recruiters/achievements/page.tsx` – full lists
 - `src/components/pro/shell.tsx` – shared menu, footer, section and entry pieces

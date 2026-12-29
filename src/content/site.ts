@@ -110,6 +110,17 @@ const allWorlds: World[] = [
 
 export const worlds: World[] = allWorlds.filter((w) => !w.hidden);
 
+/**
+ * The night sky behind the stage select: the real stars over this place at this moment.
+ * Gurgaon, on the evening of the birthday. The birth itself was at 4:30 PM, in daylight, so this uses 9 PM that night.
+ */
+export const birthSky = {
+  when: "2006-01-01T21:00:00+05:30", // local time, then the offset from UTC. Pick a night hour: there is no daylight here.
+  lat: 28.46, // degrees north (negative = south)
+  lon: 77.03, // degrees east (negative = west)
+  facing: 205, // compass direction you look towards: 0 north, 90 east, 180 south, 270 west
+};
+
 /** The ride in every scene. */
 export const vehicle: Vehicle = { id: "jeep", name: "RED JEEP", body: "#e3262b", trim: "#8f1216" };
 
